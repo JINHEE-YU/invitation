@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<!-- META:START -->
 <title>결혼합니다 | 오창휘 ♥ 유진희</title>
-
-<!-- 카카오톡 공유 시 미리보기 (OG 태그) -->
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://jinhee-yu.github.io/invitation/" />
 <meta property="og:title" content="오창휘 ♥ 유진희 결혼합니다" />
 <meta property="og:description" content="2027년 3월 27일 토요일 오전 11시" />
 <meta property="og:image" content="https://picsum.photos/id/1015/800/800" />
+<!-- META:END -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Nanum+Myeongjo:wght@400;700;800&amp;family=Gowun+Batang:wght@400;700&amp;display=swap" />
 
 <style>
   /* =========================================================
@@ -24,8 +29,6 @@
     --line:      #e2d9c9;   /* 구분선 */
     --serif:     'Nanum Myeongjo', serif;
   }
-
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&display=swap');
 
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -79,13 +82,13 @@
 
   .cover-ed { min-height: 100vh; flex-direction: column; padding: 52px 30px 44px; background: var(--bg); }
   .cover-ed .ed-crow { display: flex; justify-content: space-between; font-family: 'Cormorant Garamond', serif; font-size: 10px; letter-spacing: 2px; color: var(--muted); }
-  .cover-ed .ed-ph { flex: 1; margin: 22px 0; background: url('https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80') center/cover; border-radius: 3px; min-height: 340px; }
+  .cover-ed .ed-ph { flex: 1; margin: 22px 0; background: center/cover; border-radius: 3px; min-height: 340px; }
   .cover-ed .ed-nm { font-family: 'Nanum Myeongjo', serif; font-size: 30px; letter-spacing: 6px; color: var(--text); text-align: center; }
   .cover-ed .ed-hr { width: 32px; height: 1px; background: var(--point); margin: 14px auto; }
   .cover-ed .ed-en { font-family: 'Cormorant Garamond', serif; font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--point); text-align: center; }
   .cover-ed .ed-dt { font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-top: 12px; text-align: center; }
 
-  .cover-po { position: relative; min-height: 100vh; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; color: #fff; padding: 40px 28px 54px; background: url('https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80') center/cover; }
+  .cover-po { position: relative; min-height: 100vh; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; color: #fff; padding: 40px 28px 54px; background: center/cover; }
   .cover-po::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.15), rgba(0,0,0,.05) 45%, rgba(0,0,0,.66)); }
   .cover-po > * { position: relative; z-index: 2; }
   .cover-po .po-nm { font-family: 'Nanum Myeongjo', serif; font-size: 30px; letter-spacing: 8px; }
@@ -216,182 +219,170 @@
   .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(0,0,0,.82);
            color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 13px; opacity: 0; transition: .3s; z-index: 200; pointer-events: none; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- 관리자 페이지 연동 ---------- */
+  [hidden] { display: none !important; }
+  .pre { white-space: pre-line; }
+  .cover .names span { display: block; }
+  .location .tel a { color: inherit; text-decoration: none; }
+  .shuttle { padding-top: 0; }
+  .shuttle-card { max-width: 340px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; text-align: left; }
+  .shuttle-card h3 { font-family: var(--serif); font-size: 16px; text-align: center; margin-bottom: 14px; }
+  .shuttle-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 13.5px; }
+  .shuttle-card dt { color: var(--point); font-weight: 700; }
+  .shuttle-card p { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .field textarea { width: 100%; height: 100px; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 11px; font-family: inherit; font-size: 14px; background: var(--bg); }
+  .btn:disabled, .seg button:disabled { opacity: .5; }
 </style>
 </head>
 
 <body>
 <div class="wrap">
 
-  <button class="bgm" id="bgmBtn" title="배경음악">♪</button>
-  <!-- 배경음악을 쓰려면 아래 src에 mp3 경로를 넣으세요 -->
-  <audio id="bgm" loop><source src="" type="audio/mpeg" /></audio>
+  <button class="bgm" id="bgmBtn" title="배경음악" hidden>♪</button>
+  <audio id="bgm" preload="none"></audio>
 
   <!-- 표지 전환 (URL 뒤에 #pick 붙였을 때만 노출) -->
   <div class="cover-pick" id="coverPick" title="탭하면 다음 표지">표지 <b>1</b> · <b>2</b> · <b>3</b></div>
 
   <!-- ============ 1. 표지 ============ -->
   <section class="cover">
-    <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80" alt="메인 사진" />
+    <img id="coverImg" alt="메인 사진" />
     <div class="over">
-      <div class="top">WE ARE GETTING MARRIED</div>
+      <div class="top" data-t="coverTop"></div>
       <div class="mid">
-        <div class="names">
-          창휘
-          <small>그리고</small>
-          진희
-        </div>
+        <div class="names"><span data-t="groom"></span><small data-t="joiner"></small><span data-t="bride"></span></div>
         <div class="sig"><span class="hr"></span></div>
-        <div class="en">Changhwi &amp; Jinhee</div>
+        <div class="en" data-t="en"></div>
       </div>
       <div>
-        <div class="date">2027. 03. 27. SAT AM 11:00</div>
+        <div class="date" data-t="date1"></div>
         <div class="scroll-hint">︾</div>
       </div>
     </div>
   </section>
 
-  <!-- 표지 후보 ② 에디토리얼 -->
+  <!-- 표지 ② 에디토리얼 -->
   <section class="cover-ed">
-    <div class="ed-crow"><span>THE WEDDING</span><span>NO. 0327</span></div>
-    <div class="ed-ph"></div>
+    <div class="ed-crow"><span>THE WEDDING</span><span data-t="dateNo"></span></div>
+    <div class="ed-ph" id="coverEdPh"></div>
     <div>
-      <div class="ed-nm">창휘 · 진희</div>
+      <div class="ed-nm" data-t="names"></div>
       <div class="ed-hr"></div>
-      <div class="ed-en">Changhwi &amp; Jinhee</div>
-      <div class="ed-dt">2027 . 03 . 27 &nbsp;SAT &nbsp;11:00 AM</div>
+      <div class="ed-en" data-t="en"></div>
+      <div class="ed-dt" data-t="date2"></div>
     </div>
   </section>
 
-  <!-- 표지 후보 ③ 세리프 포스터 -->
-  <section class="cover-po">
-    <div class="po-nm">창휘 · 진희</div>
+  <!-- 표지 ③ 세리프 포스터 -->
+  <section class="cover-po" id="coverPo">
+    <div class="po-nm" data-t="names"></div>
     <div class="po-hr"></div>
-    <div class="po-en">Changhwi &amp; Jinhee</div>
-    <div class="po-dt">03 . 27 . SAT &nbsp;11:00 AM</div>
+    <div class="po-en" data-t="en"></div>
+    <div class="po-dt" data-t="date3"></div>
   </section>
 
   <!-- ============ 2. 인사말 ============ -->
-  <section class="greeting reveal">
-    <div class="sub">Invitation</div>
+  <section class="greeting reveal" id="secGreeting">
+    <div class="sub" data-t="greetingLabel"></div>
     <div class="divider"></div>
-    <p class="poem">
-      서로가 마주보며 다져온 사랑을<br />
-      이제 함께 한 곳을 바라보며<br />
-      걸어가고자 합니다.
-    </p>
-    <p>
-      두 사람이 사랑으로 만나<br />
-      진실과 이해로써 하나가 되려 합니다.<br />
-      저희 두 사람의 새로운 시작을<br />
-      따뜻한 마음으로 축복해 주시면<br />
-      더없는 기쁨으로 간직하겠습니다.
-    </p>
-    <div class="family">
-      <div>정종인 · 장명순 의 차남 <b>창휘</b></div>
-      <div>유선규 · 김미경 의 장녀 <b>진희</b></div>
-    </div>
+    <p class="poem pre" data-t="poem"></p>
+    <p class="pre" data-t="greetingBody"></p>
+    <div class="family" id="family"></div>
   </section>
 
   <!-- ============ 3. 갤러리 ============ -->
-  <section class="gallery reveal">
-    <div class="sub">Gallery</div>
-    <h2>우리의 순간</h2>
+  <section class="gallery reveal" id="secGallery">
+    <div class="sub" data-t="galleryLabel"></div>
+    <h2 data-t="galleryTitle"></h2>
     <div class="gal-slider" id="galSlider"></div>
     <div class="gal-dots" id="galDots"></div>
   </section>
 
   <!-- ============ 4. 예식 정보 ============ -->
-  <section class="info reveal">
-    <div class="sub">Wedding Day</div>
-    <div class="when">2027년 3월 27일 토요일 오전 11시</div>
-    <div class="place">인천아시아드웨딩컨벤션 그레이스홀</div>
+  <section class="info reveal" id="secInfo">
+    <div class="sub" data-t="infoLabel"></div>
+    <div class="when" data-t="when"></div>
+    <div class="place" data-t="venue"></div>
     <div class="cal" id="cal"></div>
     <div class="countdown" id="countdown"></div>
   </section>
 
   <!-- ============ 5. 오시는 길 ============ -->
-  <section class="location reveal">
-    <div class="sub">Location</div>
-    <h2>오시는 길</h2>
-    <div class="map-box">
-      <!-- 실제 지도는 카카오/네이버 지도 API로 교체하세요 -->
-      <img src="https://picsum.photos/id/1036/430/240" alt="지도" />
-    </div>
-    <div class="addr">인천 서구 염곡로 725</div>
-    <div class="tel">인천아시아드웨딩컨벤션 · 032-765-6000</div>
+  <section class="location reveal" id="secLocation">
+    <div class="sub" data-t="locationLabel"></div>
+    <h2 data-t="locationTitle"></h2>
+    <div class="map-box" id="mapBox"><img id="mapImg" alt="약도" /></div>
+    <div class="addr" data-t="address"></div>
+    <div class="tel"><span data-t="place"></span> · <a id="telLink" data-t="tel"></a></div>
     <div class="map-btns">
-      <a class="btn" href="https://map.kakao.com/link/search/인천아시아드웨딩컨벤션" target="_blank">카카오맵</a>
-      <a class="btn" href="https://map.naver.com/v5/search/인천아시아드웨딩컨벤션" target="_blank">네이버지도</a>
-      <a class="btn point" href="https://map.kakao.com/link/search/인천아시아드웨딩컨벤션" target="_blank">길찾기</a>
+      <a class="btn" id="kakaoMap" target="_blank" rel="noopener">카카오맵</a>
+      <a class="btn" id="naverMap" target="_blank" rel="noopener">네이버지도</a>
     </div>
-    <dl class="transport">
-      <dt>🚇 지하철</dt>
-      <dd>인천 2호선 <b>아시아드경기장역</b> 3번 출구 → 셔틀버스 이용<br />
-          (공항철도 이용 시 검암역에서 인천 2호선 환승)</dd>
-      <dt>🚌 버스</dt>
-      <dd>· 우성아파트 하차 — 24-1, 70, 111, 111B, 302, 310, e음86<br />
-          · 아시아드주경기장(동문) 하차 — 3-2, 71, e음86</dd>
-      <dt>🚐 셔틀버스</dt>
-      <dd>아시아드경기장역 3번 출구 앞에서 <b>20분 간격</b> 운행</dd>
-      <dt>🅿️ 주차</dt>
-      <dd>인천아시아드주경기장 <b>3번 게이트 앞 주차장</b><br />
-          (내비게이션: “아시아드웨딩컨벤션” 또는 “염곡로 725”)</dd>
-    </dl>
+    <dl class="transport" id="transport"></dl>
+  </section>
+
+  <!-- ============ 5-1. 셔틀버스 ============ -->
+  <section class="shuttle reveal" id="secShuttle">
+    <div class="shuttle-card">
+      <h3 data-t="shuttleTitle"></h3>
+      <dl id="shuttleRows"></dl>
+      <p class="pre" id="shuttleNote" data-t="shuttleNote"></p>
+    </div>
   </section>
 
   <!-- ============ 6. 마음 전하기 ============ -->
-  <section class="account reveal">
-    <div class="sub">Gift</div>
-    <h2>마음 전하실 곳</h2>
-    <p class="gift-note">
-      참석이 어려우신 분들을 위해<br />
-      마음 전하실 곳을 안내드립니다.
-    </p>
-    <div class="acc-item">
-      <div class="acc-head" onclick="toggleAcc(this)">신랑측 계좌번호 <span>▾</span></div>
-      <div class="acc-body">
-        <div class="row"><div>신랑 김민준<small>카카오뱅크 3333-01-1234567</small></div><button class="copy" data-acc="3333011234567">복사</button></div>
-        <div class="row"><div>아버지 김○○<small>국민 123-45-6789012</small></div><button class="copy" data-acc="1234567890 12">복사</button></div>
-      </div>
-    </div>
-    <div class="acc-item">
-      <div class="acc-head" onclick="toggleAcc(this)">신부측 계좌번호 <span>▾</span></div>
-      <div class="acc-body">
-        <div class="row"><div>신부 이서연<small>신한 110-234-567890</small></div><button class="copy" data-acc="110234567890">복사</button></div>
-        <div class="row"><div>어머니 최○○<small>우리 1002-345-678901</small></div><button class="copy" data-acc="1002345678901">복사</button></div>
-      </div>
-    </div>
+  <section class="account reveal" id="secAccount">
+    <div class="sub" data-t="accountLabel"></div>
+    <h2 data-t="accountTitle"></h2>
+    <p class="gift-note pre" data-t="accountNote"></p>
+    <div id="accGroups"></div>
   </section>
 
   <!-- ============ 7. 방명록 ============ -->
-  <section class="guestbook reveal">
-    <div class="sub">Guestbook</div>
-    <h2>축하 메시지</h2>
+  <section class="guestbook reveal" id="secGuestbook">
+    <div class="sub" data-t="guestbookLabel"></div>
+    <h2 data-t="guestbookTitle"></h2>
     <div class="gb-form">
       <input id="gbName" type="text" placeholder="이름" maxlength="12" />
+      <input id="gbPw" type="password" placeholder="비밀번호 (4자 이상, 수정·삭제할 때 필요)" maxlength="30" autocomplete="new-password" hidden />
       <textarea id="gbText" placeholder="따뜻한 축하의 한마디를 남겨주세요" maxlength="200"></textarea>
-      <button class="btn point" style="width:100%" onclick="addMsg()">메시지 남기기</button>
+      <button class="btn point" id="gbSubmit" style="width:100%" onclick="addMsg()">메시지 남기기</button>
     </div>
     <div class="gb-list" id="gbList"></div>
   </section>
 
   <!-- ============ 8. RSVP ============ -->
-  <section class="rsvp reveal">
-    <div class="sub">R.S.V.P</div>
-    <h2>참석 의사 전달</h2>
-    <p>참석 여부를 미리 알려주시면<br />더욱 정성껏 준비하겠습니다.</p>
-    <button class="btn point" onclick="rsvp()">참석 여부 전달하기</button>
+  <section class="rsvp reveal" id="secRsvp">
+    <div class="sub" data-t="rsvpLabel"></div>
+    <h2 data-t="rsvpTitle"></h2>
+    <p class="pre" data-t="rsvpNote"></p>
+    <button class="btn point" data-t="rsvpButton" onclick="rsvp()"></button>
   </section>
 
   <!-- ============ 9. 공유 ============ -->
-  <section class="share reveal">
-    <div class="sub">Share</div>
+  <section class="share reveal" id="secShare">
+    <div class="sub" data-t="shareLabel"></div>
     <button class="btn" onclick="shareKakao()">💬 카카오톡 공유</button>
     <button class="btn" onclick="copyLink()">🔗 링크 복사</button>
   </section>
 
-  <div class="footer">창휘 ♥ 진희 · 2027.03.27</div>
+  <div class="footer" data-t="footer"></div>
 
+</div>
+
+<!-- 방명록 수정/삭제 모달 -->
+<div class="modal" id="gbModal">
+  <div class="modal-card">
+    <span class="x" onclick="closeGbEdit()">✕</span>
+    <h2>메시지 수정 · 삭제</h2>
+    <div class="field"><label>메시지</label><textarea id="gbEditText" maxlength="200"></textarea></div>
+    <div class="field"><label>작성할 때 입력한 비밀번호</label><input id="gbEditPw" type="password" maxlength="30" autocomplete="off" /></div>
+    <div class="seg" id="gbEditBtns">
+      <button type="button" onclick="submitGbEdit('guestbook_delete')">삭제</button>
+      <button type="button" class="on" onclick="submitGbEdit('guestbook_edit')">수정하기</button>
+    </div>
+  </div>
 </div>
 
 <!-- 라이트박스 -->
@@ -437,71 +428,321 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- CONTENT:START -->
+<script type="application/json" id="contentData">
+{
+  "version": 1,
+  "wedding": {
+    "date": "2027-03-27T11:00",
+    "venue": "인천아시아드웨딩컨벤션 그레이스홀"
+  },
+  "couple": {
+    "groom": {
+      "full": "오창휘",
+      "name": "창휘",
+      "en": "Changhwi"
+    },
+    "bride": {
+      "full": "유진희",
+      "name": "진희",
+      "en": "Jinhee"
+    }
+  },
+  "cover": {
+    "style": "1",
+    "top": "WE ARE GETTING MARRIED",
+    "joiner": "그리고",
+    "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80"
+  },
+  "greeting": {
+    "show": true,
+    "label": "Invitation",
+    "poem": "서로가 마주보며 다져온 사랑을\n이제 함께 한 곳을 바라보며\n걸어가고자 합니다.",
+    "body": "두 사람이 사랑으로 만나\n진실과 이해로써 하나가 되려 합니다.\n저희 두 사람의 새로운 시작을\n따뜻한 마음으로 축복해 주시면\n더없는 기쁨으로 간직하겠습니다.",
+    "showFamily": true,
+    "groomParents": "정종인 · 장명순",
+    "groomRelation": "차남",
+    "brideParents": "유선규 · 김미경",
+    "brideRelation": "장녀"
+  },
+  "gallery": {
+    "show": true,
+    "label": "Gallery",
+    "title": "우리의 순간",
+    "images": [
+      "https://picsum.photos/id/1011/400/400",
+      "https://picsum.photos/id/1012/400/400",
+      "https://picsum.photos/id/1013/400/400",
+      "https://picsum.photos/id/1016/400/400",
+      "https://picsum.photos/id/1018/400/400",
+      "https://picsum.photos/id/1024/400/400",
+      "https://picsum.photos/id/1025/400/400",
+      "https://picsum.photos/id/1027/400/400",
+      "https://picsum.photos/id/1035/400/400"
+    ]
+  },
+  "info": {
+    "show": true,
+    "label": "Wedding Day",
+    "showCalendar": true,
+    "showCountdown": true
+  },
+  "location": {
+    "show": true,
+    "label": "Location",
+    "title": "오시는 길",
+    "showMap": true,
+    "mapImage": "images/map.jpg",
+    "address": "인천 서해구 염곡로 725",
+    "place": "인천아시아드웨딩컨벤션",
+    "tel": "032-765-6000",
+    "transport": [
+      {
+        "show": true,
+        "title": "🚇 지하철",
+        "text": "인천 2호선 **아시아드경기장역** 3번 출구 → 셔틀버스 이용\n(공항철도 이용 시 검암역에서 인천 2호선 환승)"
+      },
+      {
+        "show": true,
+        "title": "🚌 버스",
+        "text": "· 우성아파트[42717] — 24-1, 70, 111, 111B, 302, 310, 인천e음86\n· 우성아파트[42718] — 24-1, 70, 111, 111B, 302, 302B, 308, 310, 595, 인천e음86\n· 인천아시아드주경기장(동문) — 3-2, 71, 인천e음86"
+      },
+      {
+        "show": true,
+        "title": "🅿️ 주차",
+        "text": "인천아시아드주경기장 **3번 게이트 앞 주차장**\n(내비게이션: “아시아드웨딩컨벤션” 또는 “염곡로 725”)"
+      }
+    ]
+  },
+  "shuttle": {
+    "show": true,
+    "title": "🚐 셔틀버스 안내",
+    "rows": [
+      {
+        "show": true,
+        "label": "타는 곳",
+        "text": "인천 2호선 **아시아드경기장역**\n3번 출구 앞"
+      },
+      {
+        "show": true,
+        "label": "운행",
+        "text": "**20분 간격**"
+      },
+      {
+        "show": true,
+        "label": "환승",
+        "text": "공항철도 검암역 → 인천 2호선 환승"
+      }
+    ],
+    "note": "※ 도로교통상황에 따라 배차 간격이 길어질 수 있습니다."
+  },
+  "account": {
+    "show": true,
+    "label": "Gift",
+    "title": "마음 전하실 곳",
+    "note": "참석이 어려우신 분들을 위해\n마음 전하실 곳을 안내드립니다.",
+    "groups": [
+      {
+        "show": true,
+        "title": "신랑측 계좌번호",
+        "items": [
+          {
+            "show": true,
+            "name": "신랑 김민준",
+            "bank": "카카오뱅크",
+            "number": "3333-01-1234567"
+          },
+          {
+            "show": true,
+            "name": "아버지 김○○",
+            "bank": "국민",
+            "number": "123-45-6789012"
+          }
+        ]
+      },
+      {
+        "show": true,
+        "title": "신부측 계좌번호",
+        "items": [
+          {
+            "show": true,
+            "name": "신부 이서연",
+            "bank": "신한",
+            "number": "110-234-567890"
+          },
+          {
+            "show": true,
+            "name": "어머니 최○○",
+            "bank": "우리",
+            "number": "1002-345-678901"
+          }
+        ]
+      }
+    ]
+  },
+  "guestbook": {
+    "show": true,
+    "label": "Guestbook",
+    "title": "축하 메시지"
+  },
+  "rsvp": {
+    "show": true,
+    "label": "R.S.V.P",
+    "title": "참석 의사 전달",
+    "note": "참석 여부를 미리 알려주시면\n더욱 정성껏 준비하겠습니다.",
+    "button": "참석 여부 전달하기"
+  },
+  "share": {
+    "show": true,
+    "label": "Share",
+    "ogTitle": "오창휘 ♥ 유진희 결혼합니다",
+    "ogDescription": "",
+    "ogImage": "https://picsum.photos/id/1015/800/800"
+  },
+  "bgm": {
+    "show": true,
+    "src": "",
+    "volume": 60,
+    "loop": true
+  }
+}
+</script>
+<!-- CONTENT:END -->
+
 <script>
 /* =========================================================
-   ⚙️ 기본 설정 — 이 부분만 바꾸면 됩니다
+   ⚙️ 시스템 설정 — 문구·사진은 admin.html 에서 수정합니다
    ========================================================= */
 const CONFIG = {
-  // Apps Script 웹앱 배포 후 발급된 /exec URL 을 여기에 붙여넣으세요
   scriptUrl: 'https://script.google.com/macros/s/AKfycbytknKY7z7-e1tNB5YQ4F6U7b6kfwIt8y9ZEwBYufDH_t3s60PuFqiWR2Ku4Qv4pEO0/exec',
   pollMs: 15000,                                 // 방명록 자동 갱신 간격(ms)
-  weddingDate: '2027-03-27T11:00:00',            // 예식 일시
-  gallery: [                                      // 갤러리 사진 URL (원하는 만큼)
-    'https://picsum.photos/id/1011/400/400',
-    'https://picsum.photos/id/1012/400/400',
-    'https://picsum.photos/id/1013/400/400',
-    'https://picsum.photos/id/1016/400/400',
-    'https://picsum.photos/id/1018/400/400',
-    'https://picsum.photos/id/1024/400/400',
-    'https://picsum.photos/id/1025/400/400',
-    'https://picsum.photos/id/1027/400/400',
-    'https://picsum.photos/id/1035/400/400',
-  ],
 };
+const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
+const PICK = location.hash === '#pick';
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br />'); }
+const shown = list => (list || []).filter(x => x.show !== false);
+
+let C = JSON.parse($('contentData').textContent);
+
+function dateParts(s){
+  const [, y, mo, d, h, mi] = s.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
+  const w = new Date(+y, +mo - 1, +d).getDay(), H = +h, h12 = H % 12 || 12;
+  return { y, mo, d, mi, w, h12, ap: H < 12 ? 'AM' : 'PM', apKo: H < 12 ? '오전' : '오후',
+    en: ['SUN','MON','TUE','WED','THU','FRI','SAT'][w], ko: '일월화수목금토'[w] };
+}
+
+function render(c){
+  C = c;
+  const p = dateParts(c.wedding.date), g = c.couple.groom, b = c.couple.bride;
+  const time = `${p.h12}:${p.mi}`;
+  const T = {
+    coverTop: c.cover.top, joiner: c.cover.joiner, groom: g.name, bride: b.name,
+    names: `${g.name} · ${b.name}`, en: `${g.en} & ${b.en}`,
+    date1: `${p.y}. ${p.mo}. ${p.d}. ${p.en} ${p.ap} ${time}`,
+    date2: `${p.y} . ${p.mo} . ${p.d} \u00a0${p.en} \u00a0${time} ${p.ap}`,
+    date3: `${p.mo} . ${p.d} . ${p.en} \u00a0${time} ${p.ap}`,
+    dateNo: `NO. ${p.mo}${p.d}`,
+    greetingLabel: c.greeting.label, poem: c.greeting.poem, greetingBody: c.greeting.body,
+    galleryLabel: c.gallery.label, galleryTitle: c.gallery.title,
+    infoLabel: c.info.label, venue: c.wedding.venue,
+    when: `${p.y}년 ${+p.mo}월 ${+p.d}일 ${p.ko}요일 ${p.apKo} ${p.h12}시${+p.mi ? ` ${+p.mi}분` : ''}`,
+    locationLabel: c.location.label, locationTitle: c.location.title,
+    address: c.location.address, place: c.location.place, tel: c.location.tel,
+    shuttleTitle: c.shuttle.title, shuttleNote: c.shuttle.note,
+    accountLabel: c.account.label, accountTitle: c.account.title, accountNote: c.account.note,
+    guestbookLabel: c.guestbook.label, guestbookTitle: c.guestbook.title,
+    rsvpLabel: c.rsvp.label, rsvpTitle: c.rsvp.title, rsvpNote: c.rsvp.note, rsvpButton: c.rsvp.button,
+    shareLabel: c.share.label, footer: `${g.name} ♥ ${b.name} · ${p.y}.${p.mo}.${p.d}`,
+  };
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[el.dataset.t] ?? ''; });
+  document.title = `결혼합니다 | ${g.full} ♥ ${b.full}`;
+
+  for(const k of ['greeting','gallery','info','location','shuttle','account','guestbook','rsvp','share']){
+    $('sec' + k[0].toUpperCase() + k.slice(1)).hidden = c[k].show === false;
+  }
+
+  if(!PICK) document.body.dataset.cover = c.cover.style;
+  setSrc($('coverImg'), c.cover.image);
+  for(const id of ['coverEdPh', 'coverPo']) $(id).style.backgroundImage = `url(${JSON.stringify(c.cover.image)})`;
+
+  $('family').hidden = !c.greeting.showFamily;
+  $('family').innerHTML = [[c.greeting.groomParents, c.greeting.groomRelation, g.name], [c.greeting.brideParents, c.greeting.brideRelation, b.name]]
+    .map(([who, rel, n]) => `<div>${esc(who)} 의 ${esc(rel)} <b>${esc(n)}</b></div>`).join('');
+
+  renderGallery();
+  $('cal').hidden = !c.info.showCalendar;
+  $('countdown').hidden = !c.info.showCountdown;
+  renderCalendar(); tickCountdown();
+
+  $('mapBox').hidden = !c.location.showMap || !c.location.mapImage;
+  setSrc($('mapImg'), c.location.mapImage);
+  $('telLink').href = 'tel:' + c.location.tel.replace(/[^\d+]/g, '');
+  $('kakaoMap').href = 'https://map.kakao.com/link/search/' + encodeURIComponent(c.location.place);
+  $('naverMap').href = 'https://map.naver.com/v5/search/' + encodeURIComponent(c.location.place);
+  $('transport').innerHTML = shown(c.location.transport).map(t => `<dt>${esc(t.title)}</dt><dd>${rich(t.text)}</dd>`).join('');
+  $('shuttleRows').innerHTML = shown(c.shuttle.rows).map(r => `<dt>${esc(r.label)}</dt><dd>${rich(r.text)}</dd>`).join('');
+  $('shuttleNote').hidden = !c.shuttle.note;
+
+  renderAccounts();
+  renderBgm();
+}
+
+function setSrc(img, src){
+  if(!src) img.removeAttribute('src');
+  else if(img.getAttribute('src') !== src) img.src = src;
+}
 
 /* ---------- 갤러리 + 라이트박스 ---------- */
 /* 갤러리: 6장씩 그리드 페이지 → 옆으로 슬라이드 */
-const galSlider = document.getElementById('galSlider'), galDots = document.getElementById('galDots');
-const PER = 6, pages = Math.ceil(CONFIG.gallery.length / PER);
-for(let p = 0; p < pages; p++){
-  const page = document.createElement('div'); page.className = 'gal-page';
-  const grid = document.createElement('div'); grid.className = 'grid';
-  CONFIG.gallery.slice(p * PER, p * PER + PER).forEach((src, j) => {
-    const gi = p * PER + j;
-    const g = document.createElement('div');
-    g.className = 'g' + (j % 3 === 0 ? ' tall' : '');   // 페이지당 왼쪽에 큰 사진 2장
-    g.onclick = () => openLb(gi);
-    g.innerHTML = `<img src="${src}" loading="lazy" alt="" /><span class="cap">${String(gi + 1).padStart(2, '0')}</span>`;
-    grid.appendChild(g);
-  });
-  page.appendChild(grid); galSlider.appendChild(page);
-}
-if(pages > 1){
-  for(let p = 0; p < pages; p++){
-    const d = document.createElement('i');
-    if(p === 0) d.className = 'on';
-    d.onclick = () => galSlider.scrollTo({ left: p * galSlider.clientWidth, behavior: 'smooth' });
-    galDots.appendChild(d);
-  }
-  galSlider.addEventListener('scroll', () => requestAnimationFrame(() => {
-    const idx = Math.round(galSlider.scrollLeft / galSlider.clientWidth);
-    [...galDots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
-  }));
-}
-let lbIndex = 0;
-const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbThumbs = document.getElementById('lbThumbs');
+const galSlider = $('galSlider'), galDots = $('galDots'), PER = 6;
+const lb = $('lightbox'), lbImg = $('lbImg'), lbThumbs = $('lbThumbs');
+let lbIndex = 0, galKey = null;
 
-/* 하단 썸네일 생성 */
-CONFIG.gallery.forEach((src, i) => {
-  const t = document.createElement('img');
-  t.src = src; t.loading = 'lazy';
-  t.onclick = e => { e.stopPropagation(); showLb(i); };
-  lbThumbs.appendChild(t);
-});
+function renderGallery(){
+  const imgs = C.gallery.images, key = JSON.stringify(imgs);
+  if(key === galKey) return;
+  galKey = key;
+  galSlider.innerHTML = galDots.innerHTML = lbThumbs.innerHTML = '';
+  closeLb();
+  const pages = Math.ceil(imgs.length / PER);
+  for(let p = 0; p < pages; p++){
+    const page = document.createElement('div'); page.className = 'gal-page';
+    const grid = document.createElement('div'); grid.className = 'grid';
+    imgs.slice(p * PER, p * PER + PER).forEach((src, j) => {
+      const gi = p * PER + j;
+      const g = document.createElement('div');
+      g.className = 'g' + (j % 3 === 0 ? ' tall' : '');   // 페이지당 왼쪽에 큰 사진 2장
+      g.onclick = () => openLb(gi);
+      g.innerHTML = `<img src="${esc(src)}" loading="lazy" alt="" /><span class="cap">${String(gi + 1).padStart(2, '0')}</span>`;
+      grid.appendChild(g);
+    });
+    page.appendChild(grid); galSlider.appendChild(page);
+    if(pages > 1){
+      const d = document.createElement('i');
+      if(p === 0) d.className = 'on';
+      d.onclick = () => galSlider.scrollTo({ left: p * galSlider.clientWidth, behavior: 'smooth' });
+      galDots.appendChild(d);
+    }
+  }
+  imgs.forEach((src, i) => {
+    const t = document.createElement('img');
+    t.loading = 'lazy'; t.src = src;
+    t.onclick = e => { e.stopPropagation(); showLb(i); };
+    lbThumbs.appendChild(t);
+  });
+}
+galSlider.addEventListener('scroll', () => requestAnimationFrame(() => {
+  const idx = Math.round(galSlider.scrollLeft / galSlider.clientWidth);
+  [...galDots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+}));
 
 function showLb(i){
-  lbIndex = (i + CONFIG.gallery.length) % CONFIG.gallery.length;
-  lbImg.src = CONFIG.gallery[lbIndex];
+  const imgs = C.gallery.images;
+  lbIndex = (i + imgs.length) % imgs.length;
+  lbImg.src = imgs[lbIndex];
   [...lbThumbs.children].forEach((t, k) => t.classList.toggle('on', k === lbIndex));
   lbThumbs.children[lbIndex]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
 }
@@ -529,9 +770,8 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- 캘린더 ---------- */
-(function(){
-  const d = new Date(CONFIG.weddingDate);
-  const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+function renderCalendar(){
+  const p = dateParts(C.wedding.date), y = +p.y, m = p.mo - 1, day = +p.d;
   const first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate();
   const days = ['일','월','화','수','목','금','토'];
   let html = `<table><tr>${days.map((n,i)=>`<th class="${i===0?'sun':''}">${n}</th>`).join('')}</tr><tr>`;
@@ -541,76 +781,132 @@ document.addEventListener('keydown', e => {
     if(col===7){ html += '</tr><tr>'; col=0; }
     html += `<td class="${col===0?'sun':''} ${dt===day?'today':''}">${dt}</td>`; col++;
   }
-  html += '</tr></table>';
-  document.getElementById('cal').innerHTML = html;
-})();
+  $('cal').innerHTML = html + '</tr></table>';
+}
 
 /* ---------- 카운트다운 ---------- */
-(function(){
-  const el = document.getElementById('countdown');
-  const tick = () => {
-    const diff = new Date(CONFIG.weddingDate) - new Date();
-    if(diff <= 0){ el.innerHTML = '<div><div class="num">♥</div><div class="lbl">결혼했습니다</div></div>'; return; }
-    const dd = Math.floor(diff/864e5), hh = Math.floor(diff/36e5)%24, mm = Math.floor(diff/6e4)%60, ss = Math.floor(diff/1e3)%60;
-    const cell = (n,l)=>`<div><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
-    el.innerHTML = cell(dd,'DAYS')+cell(hh,'HOUR')+cell(mm,'MIN')+cell(ss,'SEC');
-  };
-  tick(); setInterval(tick, 1000);
-})();
+function tickCountdown(){
+  const el = $('countdown');
+  const diff = new Date(C.wedding.date.slice(0, 16) + ':00+09:00') - new Date();
+  if(diff <= 0){ el.innerHTML = '<div><div class="num">♥</div><div class="lbl">결혼했습니다</div></div>'; return; }
+  const dd = Math.floor(diff/864e5), hh = Math.floor(diff/36e5)%24, mm = Math.floor(diff/6e4)%60, ss = Math.floor(diff/1e3)%60;
+  const cell = (n,l)=>`<div><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+  el.innerHTML = cell(dd,'DAYS')+cell(hh,'HOUR')+cell(mm,'MIN')+cell(ss,'SEC');
+}
+setInterval(tickCountdown, 1000);
 
 /* ---------- 계좌 아코디언 + 복사 ---------- */
+let accKey = null;
+function renderAccounts(){
+  const key = JSON.stringify(C.account.groups);
+  if(key === accKey) return;
+  accKey = key;
+  $('accGroups').innerHTML = shown(C.account.groups).filter(g => shown(g.items).length).map(g => `
+    <div class="acc-item">
+      <div class="acc-head" onclick="toggleAcc(this)">${esc(g.title)} <span>▾</span></div>
+      <div class="acc-body">${shown(g.items).map(a => `
+        <div class="row"><div>${esc(a.name)}<small>${esc(a.bank)} ${esc(a.number)}</small></div><button class="copy" data-acc="${esc(a.number)}">복사</button></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+$('accGroups').addEventListener('click', e => {
+  const btn = e.target.closest('.copy');
+  if(btn) copyText(btn.dataset.acc.replace(/\D/g, ''), '계좌번호가 복사되었습니다');
+});
 function toggleAcc(head){
   const body = head.nextElementSibling;
   const open = body.style.maxHeight && body.style.maxHeight !== '0px';
   body.style.maxHeight = open ? '0px' : body.scrollHeight + 'px';
   head.querySelector('span').textContent = open ? '▾' : '▴';
 }
-document.querySelectorAll('.copy').forEach(btn => {
-  btn.onclick = () => copyText(btn.dataset.acc.replace(/\s/g,''), '계좌번호가 복사되었습니다');
-});
 
 /* ---------- 시트 통신 헬퍼 ----------
    POST는 text/plain 으로 보내 preflight(OPTIONS)를 피함 → Apps Script CORS 회피 */
 function post(payload){
-  // 응답 본문은 읽지 않으므로 no-cors 로 보내 CORS 리다이렉트 이슈를 피함(쓰기 전용)
+  if(PREVIEW) return Promise.reject(new Error('미리보기에서는 전송되지 않습니다'));
   return fetch(CONFIG.scriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+}
+async function postRead(payload){
+  if(PREVIEW) throw new Error('미리보기에서는 전송되지 않습니다');
+  const r = await fetch(CONFIG.scriptUrl, { method: 'POST', body: JSON.stringify(payload) });
+  const j = await r.json();
+  if(!j.ok) throw new Error(GB_ERR[j.error] || '처리하지 못했습니다');
+  return j;
 }
 
 /* ---------- 방명록 (Google Sheets) ---------- */
-const gbList = document.getElementById('gbList');
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const GB_ERR = {
+  password: '비밀번호가 맞지 않습니다', locked: '여러 번 틀려 잠겼습니다. 10분 뒤 다시 시도해주세요',
+  notfound: '이미 삭제된 메시지입니다', empty: '내용을 입력해주세요', short_password: '비밀번호는 4자 이상 입력해주세요',
+};
+const gbList = $('gbList');
+let gbMsgs = [], gbEditable = false, gbEditId = null;
 function fmtDate(t){ if(!t) return ''; const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; }
 
-function renderMsgs(msgs){
-  if(!msgs.length){ gbList.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨보세요 💌</div>'; return; }
-  gbList.innerHTML = msgs.map(m => `
+function renderMsgs(){
+  if(!gbMsgs.length){ gbList.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨보세요 💌</div>'; return; }
+  gbList.innerHTML = gbMsgs.map(m => `
     <div class="gb-msg">
-      <div class="who"><span>${esc(m.name)}</span><span style="color:var(--muted);font-weight:400">${fmtDate(m.time)}</span></div>
+      <div class="who"><span>${esc(m.name)}</span><span style="color:var(--muted);font-weight:400">${fmtDate(m.time)}${m.id ? ` <span class="del" data-id="${esc(m.id)}">수정·삭제</span>` : ''}</span></div>
       <div class="txt">${esc(m.text)}</div>
     </div>`).join('');
 }
+gbList.addEventListener('click', e => { const b = e.target.closest('.del'); if(b) openGbEdit(b.dataset.id); });
 
+/* 구버전 Apps Script 는 배열을, 새 버전(v2)은 { version, list } 를 돌려준다 */
 function loadMsgs(){
-  if(!CONFIG.scriptUrl){ gbList.innerHTML = '<div class="gb-empty">⚙️ CONFIG.scriptUrl 을 설정하면 방명록이 활성화됩니다</div>'; return; }
-  fetch(CONFIG.scriptUrl + '?action=guestbook')
+  if(C.guestbook.show === false) return Promise.resolve();
+  return fetch(CONFIG.scriptUrl + '?action=guestbook&v=2')
     .then(r => r.json())
-    .then(renderMsgs)
-    .catch(() => { gbList.innerHTML = '<div class="gb-empty">불러오기에 실패했습니다</div>'; });
+    .then(d => {
+      gbEditable = !Array.isArray(d);
+      gbMsgs = gbEditable ? d.list : d;
+      $('gbPw').hidden = !gbEditable;
+      renderMsgs();
+    })
+    .catch(() => { if(!gbMsgs.length) gbList.innerHTML = '<div class="gb-empty">불러오기에 실패했습니다</div>'; });
 }
 
-function addMsg(){
-  if(!CONFIG.scriptUrl){ toast('scriptUrl 이 설정되지 않았습니다'); return; }
-  const nameEl = document.getElementById('gbName'), textEl = document.getElementById('gbText');
-  const name = nameEl.value.trim(), text = textEl.value.trim();
+async function addMsg(){
+  const name = $('gbName').value.trim(), text = $('gbText').value.trim(), password = $('gbPw').value;
   if(!name || !text){ toast('이름과 메시지를 입력해주세요'); return; }
-  gbList.innerHTML = '<div class="gb-loading">등록 중…</div>';
-  post({ type: 'guestbook', name, text })
-    .then(() => { nameEl.value = ''; textEl.value = ''; toast('축하 메시지가 등록되었습니다'); loadMsgs(); })
-    .catch(() => toast('등록에 실패했습니다'));
+  if(gbEditable && password.length < 4){ toast(GB_ERR.short_password); return; }
+  const btn = $('gbSubmit'); btn.disabled = true;
+  try {
+    if(gbEditable) await postRead({ type: 'guestbook', name, text, password });
+    else await post({ type: 'guestbook', name, text });
+    $('gbName').value = $('gbText').value = $('gbPw').value = '';
+    toast('축하 메시지가 등록되었습니다');
+    loadMsgs();
+  } catch(e) { toast(e instanceof TypeError ? '등록에 실패했습니다' : e.message); }
+  btn.disabled = false;
 }
 
-loadMsgs();
-if(CONFIG.scriptUrl && CONFIG.pollMs){ setInterval(loadMsgs, CONFIG.pollMs); }
+function openGbEdit(id){
+  const m = gbMsgs.find(x => x.id === id);
+  if(!m) return;
+  gbEditId = id;
+  $('gbEditText').value = m.text; $('gbEditPw').value = '';
+  $('gbModal').classList.add('on');
+}
+function closeGbEdit(){ $('gbModal').classList.remove('on'); }
+$('gbModal').onclick = e => { if(e.target === $('gbModal')) closeGbEdit(); };
+
+async function submitGbEdit(type){
+  const text = $('gbEditText').value.trim(), password = $('gbEditPw').value;
+  if(!password){ toast('비밀번호를 입력해주세요'); return; }
+  if(type === 'guestbook_edit' && !text){ toast(GB_ERR.empty); return; }
+  if(type === 'guestbook_delete' && !confirm('이 메시지를 삭제할까요?')) return;
+  const btns = $('gbEditBtns').querySelectorAll('button');
+  btns.forEach(b => b.disabled = true);
+  try {
+    await postRead({ type, id: gbEditId, text, password });
+    closeGbEdit();
+    toast(type === 'guestbook_edit' ? '수정되었습니다' : '삭제되었습니다');
+    await loadMsgs();
+  } catch(e) { toast(e instanceof TypeError ? '처리하지 못했습니다' : e.message); }
+  btns.forEach(b => b.disabled = false);
+}
 
 /* ---------- RSVP ---------- */
 const rsvpModal = document.getElementById('rsvpModal');
@@ -627,7 +923,6 @@ function segPick(btn, groupId){
 }
 
 function submitRsvp(){
-  if(!CONFIG.scriptUrl){ toast('scriptUrl 이 설정되지 않았습니다'); return; }
   const name = document.getElementById('rsvpName').value.trim();
   if(!name){ toast('성함을 입력해주세요'); return; }
   const payload = {
@@ -640,7 +935,7 @@ function submitRsvp(){
   };
   post(payload)
     .then(() => { closeRsvp(); toast('참석 의사가 전달되었습니다. 감사합니다!'); })
-    .catch(() => toast('전달에 실패했습니다'));
+    .catch(e => toast(PREVIEW ? e.message : '전달에 실패했습니다'));
 }
 
 /* ---------- 공유 ---------- */
@@ -666,24 +961,43 @@ const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* ---------- BGM ---------- */
-const bgm = document.getElementById('bgm'), bgmBtn = document.getElementById('bgmBtn');
-let playing = false;
-bgmBtn.onclick = () => {
-  if(!bgm.querySelector('source').src){ toast('audio 태그에 mp3 경로를 넣어주세요'); return; }
-  playing ? bgm.pause() : bgm.play();
-  playing = !playing; bgmBtn.textContent = playing ? '❚❚' : '♪';
-};
+const bgm = $('bgm'), bgmBtn = $('bgmBtn');
+function renderBgm(){
+  const b = C.bgm;
+  bgmBtn.hidden = !b.show || !b.src;
+  if(bgmBtn.hidden) bgm.pause();
+  if(b.src && bgm.getAttribute('src') !== b.src) bgm.src = b.src;
+  bgm.loop = b.loop; bgm.volume = Math.min(100, Math.max(0, b.volume)) / 100;
+}
+bgm.onplay = () => { bgmBtn.textContent = '❚❚'; };
+bgm.onpause = bgm.onended = () => { bgmBtn.textContent = '♪'; };
+bgmBtn.onclick = () => { bgm.paused ? bgm.play().catch(() => toast('음악을 재생할 수 없습니다')) : bgm.pause(); };
 
 /* ---------- 표지 전환 (#pick 일 때만) ---------- */
-if(location.hash === '#pick'){
+if(PICK){
   document.body.classList.add('pickmode');
-  const setCover = n => document.body.setAttribute('data-cover', String(n));
+  document.body.dataset.cover = C.cover.style;
+  const setCover = n => { document.body.dataset.cover = String(n); };
   document.addEventListener('keydown', e => { if(['1','2','3'].includes(e.key)) setCover(e.key); });
-  document.getElementById('coverPick').onclick = () => {
-    const cur = +(document.body.getAttribute('data-cover') || 1);
-    setCover(cur % 3 + 1);
-  };
+  $('coverPick').onclick = () => setCover(+document.body.dataset.cover % 3 + 1);
 }
+
+/* ---------- 시작 ---------- */
+render(C);
+if(PREVIEW){
+  addEventListener('message', e => {
+    if(e.origin === location.origin && e.source === parent && e.data?.type === 'preview') render(e.data.content);
+  });
+  parent.postMessage({ type: 'preview-ready' }, location.origin);
+} else {
+  // 페이지에 심어둔 내용으로 먼저 그리고, content.json 이 더 새로우면 다시 그린다
+  fetch('content.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : null)
+    .then(c => { if(c && JSON.stringify(c) !== JSON.stringify(C)){ render(c); loadMsgs(); } })
+    .catch(() => {});
+}
+loadMsgs();
+setInterval(loadMsgs, CONFIG.pollMs);
 </script>
 </body>
 </html>
