@@ -214,6 +214,7 @@
   .seg button { flex: 1; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
   .seg button.on { background: var(--point); color: #fff; border-color: var(--point); }
 
+  #gbMore { width: 100%; max-width: 340px; margin-top: 4px; }
   .gb-loading { color: var(--muted); font-size: 13px; }
 
   .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(0,0,0,.82);
@@ -231,6 +232,7 @@
   .cover-ed .ed-ph { position: relative; overflow: hidden; }
   .cover .cover-img, .cover-ed .cover-img, .cover-po > .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
   .cover-po::before { z-index: 1; }
+  .cover-po .po-top { position: absolute; top: 70px; left: 20px; right: 20px; font-family: var(--serif); font-size: 14px; letter-spacing: 3px; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
   .shuttle-card { max-width: 340px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; text-align: left; }
   .shuttle-card h3 { font-family: var(--serif); font-size: 16px; text-align: center; margin-bottom: 14px; }
   .shuttle-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 13.5px; }
@@ -258,7 +260,7 @@
       <div class="mid">
         <div class="names"><span data-t="groom"></span><small data-t="joiner"></small><span data-t="bride"></span></div>
         <div class="sig"><span class="hr"></span></div>
-        <div class="en" data-t="en"></div>
+        <div class="en" data-t="en1"></div>
       </div>
       <div>
         <div class="date" data-t="date1"></div>
@@ -269,12 +271,12 @@
 
   <!-- 표지 ② 에디토리얼 -->
   <section class="cover-ed">
-    <div class="ed-crow"><span>THE WEDDING</span><span data-t="dateNo"></span></div>
+    <div class="ed-crow"><span data-t="edLeft"></span><span data-t="edRight"></span></div>
     <div class="ed-ph"><img class="cover-img" alt="메인 사진" /></div>
     <div>
-      <div class="ed-nm" data-t="names"></div>
+      <div class="ed-nm" data-t="names2"></div>
       <div class="ed-hr"></div>
-      <div class="ed-en" data-t="en"></div>
+      <div class="ed-en" data-t="en2"></div>
       <div class="ed-dt" data-t="date2"></div>
     </div>
   </section>
@@ -282,9 +284,10 @@
   <!-- 표지 ③ 세리프 포스터 -->
   <section class="cover-po">
     <img class="cover-img" alt="메인 사진" />
-    <div class="po-nm" data-t="names"></div>
+    <div class="po-top" data-t="poTop"></div>
+    <div class="po-nm" data-t="names3"></div>
     <div class="po-hr"></div>
-    <div class="po-en" data-t="en"></div>
+    <div class="po-en" data-t="en3"></div>
     <div class="po-dt" data-t="date3"></div>
   </section>
 
@@ -356,6 +359,7 @@
       <button class="btn point" id="gbSubmit" style="width:100%" onclick="addMsg()">메시지 남기기</button>
     </div>
     <div class="gb-list" id="gbList"></div>
+    <button class="btn" id="gbMore" onclick="moreMsgs()" hidden></button>
   </section>
 
   <!-- ============ 8. RSVP ============ -->
@@ -685,13 +689,17 @@ function render(c){
   C = c;
   const p = dateParts(c.wedding.date), g = c.couple.groom, b = c.couple.bride;
   const time = `${p.h12}:${p.mi}`;
+  const x1 = { top: c.cover.top, joiner: c.cover.joiner, ...c.cover.texts?.[1] };
+  const x2 = { left: 'THE WEDDING', joiner: '·', ...c.cover.texts?.[2] };
+  const x3 = { joiner: '·', ...c.cover.texts?.[3] };
+  const en = `${g.en} & ${b.en}`, names = x => [g.name, x.joiner, b.name].filter(Boolean).join(' ');
   const T = {
-    coverTop: c.cover.top, joiner: c.cover.joiner, groom: g.name, bride: b.name,
-    names: `${g.name} · ${b.name}`, en: `${g.en} & ${b.en}`,
-    date1: `${p.y}. ${p.mo}. ${p.d}. ${p.en} ${p.ap} ${time}`,
-    date2: `${p.y} . ${p.mo} . ${p.d} \u00a0${p.en} \u00a0${time} ${p.ap}`,
-    date3: `${p.mo} . ${p.d} . ${p.en} \u00a0${time} ${p.ap}`,
-    dateNo: `NO. ${p.mo}${p.d}`,
+    groom: g.name, bride: b.name, coverTop: x1.top, joiner: x1.joiner,
+    edLeft: x2.left, edRight: x2.right || `NO. ${p.mo}${p.d}`, poTop: x3.top,
+    names2: names(x2), names3: names(x3), en1: x1.en || en, en2: x2.en || en, en3: x3.en || en,
+    date1: x1.date || `${p.y}. ${p.mo}. ${p.d}. ${p.en} ${p.ap} ${time}`,
+    date2: x2.date || `${p.y} . ${p.mo} . ${p.d} \u00a0${p.en} \u00a0${time} ${p.ap}`,
+    date3: x3.date || `${p.mo} . ${p.d} . ${p.en} \u00a0${time} ${p.ap}`,
     greetingLabel: c.greeting.label, poem: c.greeting.poem, greetingBody: c.greeting.body,
     galleryLabel: c.gallery.label, galleryTitle: c.gallery.title,
     infoLabel: c.info.label, venue: c.wedding.venue,
@@ -889,16 +897,25 @@ const GB_ERR = {
   notfound: '이미 삭제된 메시지입니다', empty: '내용을 입력해주세요', short_password: '비밀번호는 4자 이상 입력해주세요',
 };
 const gbList = $('gbList');
-let gbMsgs = [], gbEditable = false, gbEditId = null;
+const GB_PAGE = 5;
+let gbMsgs = [], gbShown = GB_PAGE, gbEditable = false, gbEditId = null;
 function fmtDate(t){ if(!t) return ''; const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; }
 
 function renderMsgs(){
+  const left = gbMsgs.length - gbShown;
+  $('gbMore').hidden = gbMsgs.length <= GB_PAGE;
+  $('gbMore').textContent = left > 0 ? `더 보기 (${left}개 남음)` : '접기';
   if(!gbMsgs.length){ gbList.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨보세요 💌</div>'; return; }
-  gbList.innerHTML = gbMsgs.map(m => `
+  gbList.innerHTML = gbMsgs.slice(0, gbShown).map(m => `
     <div class="gb-msg">
       <div class="who"><span>${esc(m.name)}</span><span style="color:var(--muted);font-weight:400">${fmtDate(m.time)}${m.id ? ` <span class="del" data-id="${esc(m.id)}">수정·삭제</span>` : ''}</span></div>
       <div class="txt">${esc(m.text)}</div>
     </div>`).join('');
+}
+function moreMsgs(){
+  if(gbShown < gbMsgs.length){ gbShown += GB_PAGE; renderMsgs(); return; }
+  gbShown = GB_PAGE; renderMsgs();
+  gbList.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 gbList.addEventListener('click', e => { const b = e.target.closest('.del'); if(b) openGbEdit(b.dataset.id); });
 
@@ -909,7 +926,8 @@ function loadMsgs(){
     .then(r => r.json())
     .then(d => {
       gbEditable = !Array.isArray(d);
-      gbMsgs = gbEditable ? d.list : d;
+      const at = m => new Date(m.time).getTime() || 0;
+      gbMsgs = (gbEditable ? d.list : d).sort((a, b) => at(b) - at(a));   // 최신순
       $('gbPw').hidden = !gbEditable;
       renderMsgs();
     })

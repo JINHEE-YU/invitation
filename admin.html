@@ -9,6 +9,7 @@
 <style>
   :root { --bg:#f4efe6; --paper:#fffdf9; --text:#3b3833; --muted:#776e63; --point:#85664a; --line:#ddd3c3; --danger:#b3403a; }
   * { box-sizing: border-box; margin: 0; }
+  html { scrollbar-width: thin; scrollbar-color: #cdbfac transparent; }
   [hidden] { display: none !important; }
   body { background: var(--bg); color: var(--text); font: 15px/1.6 'Apple SD Gothic Neo','Malgun Gothic',sans-serif; }
   button, input, textarea, select { font: inherit; color: inherit; }
@@ -32,9 +33,14 @@
   header { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; padding: 10px 16px; }
   header h1 { font-size: 16px; }
   #status { flex: 1; font-size: 13px; color: var(--muted); }
-  .main { display: grid; grid-template-columns: minmax(0,1fr) 420px; gap: 20px; max-width: 1180px; margin: 0 auto; padding: 16px; }
-  .prev { position: sticky; top: 72px; height: calc(100vh - 90px); }
-  iframe { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .main { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px; max-width: 1280px; margin: 0 auto; padding: 16px; }
+  .prev { position: sticky; top: 80px; height: calc(100vh - 96px); display: flex; flex-direction: column; background: #e9e0d2; border-radius: 20px; overflow: hidden; }
+  .sizes { display: flex; justify-content: center; gap: 4px; margin: 12px auto 0; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.6); }
+  .sizes button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .sizes button[aria-pressed=true] { background: #fff; color: var(--text); font-weight: 700; box-shadow: 0 1px 4px rgba(60,45,30,.18); }
+  #stage { position: relative; flex: 1; min-height: 0; margin: 12px 32px 16px; }
+  #phone { position: absolute; left: 50%; top: 50%; box-sizing: content-box; border: 4px solid #a89c8e; border-radius: 40px; background: #a89c8e; box-shadow: 0 10px 28px rgba(60,45,30,.2); }
+  iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 36px; background: var(--bg); }
   #tab { display: none; }
 
   .sec { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
@@ -43,6 +49,7 @@
   .sec-b { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
   .f { margin-top: 14px; }
   .f > label, .f > .lb { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  .f > label.sw { display: flex; margin: 0; }
   .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
   .sw { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
   input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--point); }
@@ -71,6 +78,7 @@
   .thumb { position: relative; width: 120px; height: 260px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; }
   .thumb img, #cropFrame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > input[type=date], .row > input[type=time] { flex-basis: 140px !important; }
   .row > input { flex: 1 1 220px; width: auto !important; }
   .res { font-size: 14px; margin-top: 6px; }
   dialog { border: 0; border-radius: 14px; background: var(--paper); color: inherit; padding: 22px; margin: auto; width: min(400px, calc(100vw - 24px)); }
@@ -89,8 +97,12 @@
     header { padding: 8px 10px; gap: 6px; }
     header .b { padding: 8px 10px; font-size: 14px; }
     #status { line-height: 1.35; }
-    .prev { display: none; position: static; height: calc(100vh - 84px); }
-    body.pv .prev { display: block; } body.pv #form { display: none; }
+    .prev { display: none; position: static; width: auto !important; height: calc(100vh - 78px); border-radius: 14px; }
+    .sizes { display: none; }
+    #stage { margin: 0; }
+    #phone { position: static; width: 100% !important; height: 100% !important; transform: none !important; border: 0; border-radius: 0; box-shadow: none; }
+    iframe { border-radius: 0; }
+    body.pv .prev { display: flex; } body.pv #form { display: none; }
   }
 </style>
 </head>
@@ -130,7 +142,10 @@
   </header>
   <div class="main">
     <div id="form"></div>
-    <div class="prev"><iframe id="frame" title="청첩장 미리보기"></iframe></div>
+    <div class="prev">
+      <div class="sizes" id="sizes" role="group" aria-label="미리보기 휴대폰 크기"></div>
+      <div id="stage"><div id="phone"><iframe id="frame" title="청첩장 미리보기"></iframe></div></div>
+    </div>
   </div>
 </div>
 
@@ -171,6 +186,12 @@ const GAS_RE = /^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/;
 function normalize(c){
   c.order = [...new Set([...(c.order || []).filter(k => ORDER.includes(k)), ...ORDER])];
   c.cover.focus = { ...FOCUS, ...c.cover.focus };
+  const tx = c.cover.texts || {}, auto = { en: '', date: '' };
+  c.cover.texts = {
+    1: { top: c.cover.top ?? '', joiner: c.cover.joiner ?? '', ...auto, ...tx[1] },
+    2: { left: 'THE WEDDING', right: '', joiner: '·', ...auto, ...tx[2] },
+    3: { top: '', joiner: '·', ...auto, ...tx[3] },
+  };
   c.share.kakaoKey ??= '';
   for(const k of ['guestbook', 'rsvp']) c[k].scriptUrl ??= c.server?.scriptUrl ?? '';
   delete c.server;
@@ -181,11 +202,29 @@ function normalize(c){
 const t = (path, label, hint) => ({ type: 'text', path, label, hint });
 const area = (path, label, hint) => ({ type: 'area', path, label, hint });
 const check = (path, label) => ({ type: 'check', path, label });
+// 저장값이 비어 있으면 자동 문구가 쓰인다. index.html 의 render() 와 같은 형식이어야 한다
+function when(){
+  const [, y, mo, d, h, mi] = C.wedding.date.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
+  return { y, mo, d, w: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(+y, mo - 1, +d).getDay()], time: `${+h % 12 || 12}:${mi}`, ap: +h < 12 ? 'AM' : 'PM' };
+}
+const autoEn = () => `${C.couple.groom.en} & ${C.couple.bride.en}`;
+const AUTO = {
+  1: { en: autoEn, date: () => { const p = when(); return `${p.y}. ${p.mo}. ${p.d}. ${p.w} ${p.ap} ${p.time}`; } },
+  2: { en: autoEn, date: () => { const p = when(); return `${p.y} . ${p.mo} . ${p.d} \u00a0${p.w} \u00a0${p.time} ${p.ap}`; }, right: () => { const p = when(); return `NO. ${p.mo}${p.d}`; } },
+  3: { en: autoEn, date: () => { const p = when(); return `${p.mo} . ${p.d} . ${p.w} \u00a0${p.time} ${p.ap}`; } },
+};
+const AUTO_EN = '그대로 두면 기본 정보의 영문 이름을 따라 바뀝니다. 지우면 기본 문구로 돌아갑니다.';
+const AUTO_DATE = '그대로 두면 예식 날짜를 따라 바뀝니다. 지우면 기본 문구로 돌아갑니다.';
 const BOLD = '**글자** 처럼 감싸면 굵게 표시됩니다.';
 const accountItems = i => ({
   type: 'list', path: `account.groups.${i}.items`, label: '계좌 목록', add: '계좌 추가',
   blank: { show: true, name: '', bank: '', number: '' },
   fields: [t('name', '예금주 (예: 신랑 오창휘)'), t('bank', '은행'), t('number', '계좌번호')],
+});
+// 표지 문구는 디자인마다 따로 저장하고, 고른 디자인의 것만 편집란에 보인다
+const coverTexts = (n, list) => [...list, ['en', '영문 문구'], ['date', '날짜 문구']].map(([k, label, hint]) => {
+  const auto = AUTO[n][k];
+  return { ...t(`cover.texts.${n}.${k}`, label, hint || (auto && (k === 'en' ? AUTO_EN : AUTO_DATE))), style: String(n), auto };
 });
 const storage = (key, name) => [
   { type: 'server', path: key + '.scriptUrl', label: name + ' 저장 주소 (Apps Script)', hint: '주소를 바꿔도 기존에 저장된 내용은 옮겨지지 않습니다. 비우면 기본 주소를 씁니다.' },
@@ -193,7 +232,6 @@ const storage = (key, name) => [
 ];
 const SECTIONS = [
   { key: 'basic', title: '기본 정보', fields: [
-    { type: 'datetime', path: 'wedding.date', label: '예식 일시', hint: '표지·달력·카운트다운·맨 아래 문구에 모두 반영됩니다.' },
     t('wedding.venue', '예식장 / 홀'),
     t('couple.groom.full', '신랑 성함'), t('couple.groom.name', '신랑 이름 (화면 표시)'), t('couple.groom.en', '신랑 영문'),
     t('couple.bride.full', '신부 성함'), t('couple.bride.name', '신부 이름 (화면 표시)'), t('couple.bride.en', '신부 영문'),
@@ -201,7 +239,9 @@ const SECTIONS = [
   { key: 'cover', title: '표지', fields: [
     { type: 'select', path: 'cover.style', label: '디자인', options: [['1', '1. 사진 전체'], ['2', '2. 에디토리얼'], ['3', '3. 포스터']] },
     { type: 'cover', path: 'cover.image', label: '표지 사진' },
-    t('cover.top', '상단 문구', '1번 디자인에만 표시됩니다.'), t('cover.joiner', '이름 사이 문구', '1번 디자인에만 표시됩니다.'),
+    ...coverTexts(1, [['top', '상단 문구'], ['joiner', '이름 사이 문구']]),
+    ...coverTexts(2, [['left', '왼쪽 위 문구'], ['right', '오른쪽 위 문구'], ['joiner', '이름 사이 문구']]),
+    ...coverTexts(3, [['top', '상단 문구', '비우면 표시되지 않습니다.'], ['joiner', '이름 사이 문구']]),
   ] },
   { key: 'greeting', title: '인사말', toggle: true, fields: [
     t('greeting.label', '영문 제목'), area('greeting.poem', '시 구절'), area('greeting.body', '본문'),
@@ -213,6 +253,7 @@ const SECTIONS = [
     t('gallery.label', '영문 제목'), t('gallery.title', '제목'), { type: 'gallery', path: 'gallery.images', label: '사진' },
   ] },
   { key: 'info', title: '예식 정보', toggle: true, fields: [
+    { type: 'when', path: 'wedding.date', label: '예식 날짜와 시간', hint: '달력, 카운트다운, 표지, 맨 아래 문구에 모두 반영됩니다.' },
     t('info.label', '영문 제목'), check('info.showCalendar', '달력 표시'), check('info.showCountdown', '카운트다운 표시'),
   ] },
   { key: 'location', title: '오시는 길', toggle: true, fields: [
@@ -239,7 +280,7 @@ const SECTIONS = [
   ] },
   { key: 'share', title: '공유', toggle: true, fields: [
     t('share.label', '영문 제목'), t('share.ogTitle', '카카오톡 미리보기 제목'),
-    t('share.ogDescription', '카카오톡 미리보기 설명', '비우면 예식 일시가 들어갑니다.'),
+    { ...t('share.ogDescription', '카카오톡 미리보기 설명', AUTO_DATE), auto: () => whenText(C.wedding.date) },
     { type: 'image', path: 'share.ogImage', label: '카카오톡 미리보기 사진' },
     t('share.kakaoKey', '카카오 JavaScript 키', '비우면 카카오톡 공유 버튼이 링크 복사로 동작합니다. Kakao Developers 앱의 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 https://jinhee-yu.github.io 를 등록해야 합니다.'),
   ] },
@@ -260,16 +301,19 @@ function el(tag, props = {}, ...kids){
 const url = p => pending.get(p)?.url || p;
 const isDirty = () => C && JSON.stringify(C) !== saved;
 
-function changed(redraw){
+// typing: 글자를 입력하는 중에는 저장만 하고, 미리보기는 칸을 벗어날 때 바꾼다
+function changed(redraw, typing){
   setStatus(isDirty() ? '게시하지 않은 변경이 있습니다' : '변경 없음');
   $('publish').disabled = busy || !token || !isDirty();
-  if(redraw) draw();
-  sendPreview();
+  if(redraw) draw(); else autoFields.forEach(fn => fn());
+  if(!typing) sendPreview();
   queueDraft();
 }
 function setStatus(s){ $('status').textContent = s; }
 
+let autoFields = [];
 function draw(){
+  autoFields = [];
   const by = k => card(SECTIONS.find(s => s.key === k));
   const box = el('div', { id: 'orderBox' }, ...C.order.map(by));
   sortable(box, { item: '.sec', handle: '.grip', commit: (a, b) => { reorder(C.order, a, b); changed(true); } });
@@ -278,7 +322,7 @@ function draw(){
 }
 
 function card(s){
-  const body = el('div', { className: 'sec-b', hidden: !open.has(s.key) }, ...s.fields.map(f => field(f, C)));
+  const body = el('div', { className: 'sec-b', hidden: !open.has(s.key) }, ...s.fields.filter(f => !f.style || f.style === C.cover.style).map(f => field(f, C)));
   const btn = el('button', { type: 'button', textContent: s.title });
   btn.setAttribute('aria-expanded', open.has(s.key));
   btn.onclick = () => {
@@ -376,20 +420,42 @@ function toggle(o, path, label){
 function field(f, o){
   if(f.type === 'check') return el('div', { className: 'f' }, toggle(o, f.path, f.label));
   const hint = f.hint ? el('div', { className: 'hint', textContent: f.hint }) : null;
-  const make = { list: listField, gallery: galleryField, image: imageField, audio: audioField, cover: coverField, server: serverField, sheet: sheetField }[f.type];
+  const make = { list: listField, gallery: galleryField, image: imageField, audio: audioField, cover: coverField, server: serverField, sheet: sheetField, when: whenField }[f.type];
   if(make){
     return el('div', { className: 'f' }, el('div', { className: 'lb', textContent: f.label }), ...make(f, o), hint);
   }
   let i;
   if(f.type === 'area') i = el('textarea');
   else if(f.type === 'select') i = el('select', {}, ...f.options.map(([value, textContent]) => el('option', { value, textContent })));
-  else i = el('input', { type: { datetime: 'datetime-local', range: 'range' }[f.type] || 'text' });
-  i.id = 'f' + (++uid); i.value = get(o, f.path);
-  i.oninput = () => {
-    if(f.type === 'datetime' && !i.value) return;
-    set(o, f.path, f.type === 'range' ? +i.value : i.value); changed();
-  };
+  else i = el('input', { type: f.type === 'range' ? 'range' : 'text' });
+  i.id = 'f' + (++uid); i.value = get(o, f.path) || f.auto?.() || '';
+  if(f.type === 'range') i.oninput = () => { set(o, f.path, +i.value); changed(); };
+  else if(f.type === 'select') i.oninput = () => { set(o, f.path, i.value); changed(true); $('form').querySelector('select').focus(); };
+  else {
+    const flat = s => s.replace(/\u00a0/g, ' ').trim();
+    i.oninput = () => { set(o, f.path, f.auto && flat(i.value) === flat(f.auto()) ? '' : i.value); changed(false, true); };
+    i.onchange = () => {
+      if(f.auto && !i.value.trim()){ set(o, f.path, ''); i.value = f.auto(); }
+      changed();
+    };
+    if(f.auto) autoFields.push(() => { if(!get(o, f.path) && document.activeElement !== i) i.value = f.auto(); });
+  }
   return el('div', { className: 'f' }, el('label', { htmlFor: i.id, textContent: f.label }), i, hint);
+}
+
+function whenField(f, o){
+  const [d0, t0] = get(o, f.path).split('T');
+  const d = el('input', { type: 'date', value: d0, required: true }), tm = el('input', { type: 'time', value: t0.slice(0, 5), required: true });
+  d.setAttribute('aria-label', '예식 날짜'); tm.setAttribute('aria-label', '예식 시간');
+  const res = el('div', { className: 'res', textContent: whenText(get(o, f.path)) });
+  res.setAttribute('role', 'status');
+  d.oninput = tm.oninput = () => {
+    if(!/^\d{4}-\d\d-\d\d$/.test(d.value) || d.value < '2000' || !tm.value){ res.textContent = '날짜와 시간을 모두 입력해주세요 (입력 전까지 이전 값 유지)'; return; }
+    set(o, f.path, d.value + 'T' + tm.value.slice(0, 5));
+    res.textContent = whenText(get(o, f.path));
+    changed();
+  };
+  return [el('div', { className: 'row' }, d, tm), res];
 }
 
 function mini(text, label, onclick, disabled){
@@ -604,6 +670,24 @@ function mapStrings(v, fn){
   if(v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapStrings(x, fn)]));
   return v;
 }
+const SIZES = [['갤럭시', 360, 780], ['아이폰', 390, 844], ['큰 폰', 430, 932]];
+let size = 1;
+function fitPhone(){
+  const [, w, h] = SIZES[size], st = $('stage'), ph = $('phone'), edge = 8, side = 64;
+  const s = Math.min(1, (document.querySelector('.main').clientWidth / 2 - side) / (w + edge), st.clientHeight / (h + edge));
+  document.querySelector('.prev').style.width = Math.max(270, Math.round((w + edge) * s) + side) + 'px';
+  ph.style.width = w + 'px'; ph.style.height = h + 'px';
+  ph.style.transform = `translate(-50%, -50%) scale(${s})`;
+  [...$('sizes').children].forEach((b, i) => b.setAttribute('aria-pressed', i === size));
+}
+$('sizes').append(...SIZES.map(([name], i) => el('button', { type: 'button', textContent: name, onclick: () => { size = i; fitPhone(); } })));
+new ResizeObserver(fitPhone).observe($('stage'));
+addEventListener('resize', fitPhone);
+// 휴대폰처럼 스크롤바 없이 보이게 한다 (휠·터치 스크롤은 그대로 동작)
+$('frame').onload = () => {
+  const doc = $('frame').contentDocument;
+  doc?.head?.append(Object.assign(doc.createElement('style'), { textContent: 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' }));
+};
 let pvTimer;
 function sendPreview(){
   clearTimeout(pvTimer);
@@ -771,7 +855,7 @@ async function start(tk){
     C = normalize(JSON.parse(text)); saved = JSON.stringify(C);
     await restoreDraft();
     $('login').hidden = true; $('app').hidden = false;
-    $('frame').src = 'index.html?preview=1';
+    $('frame').src = 'index.html?preview=1&t=' + Date.now();   // 예전 index.html 이 캐시에서 열리지 않게
     changed(true);
     if(!token) setStatus('둘러보기 — 게시할 수 없습니다');
     return true;
