@@ -225,7 +225,12 @@
   .pre { white-space: pre-line; }
   .cover .names span { display: block; }
   .location .tel a { color: inherit; text-decoration: none; }
-  .shuttle { padding-top: 0; }
+  .location:not([hidden]) + .shuttle { padding-top: 0; }
+  .cover, .cover-po { overflow: hidden; }
+  @media (max-width: 400px) { .cover .top { font-size: 14px; letter-spacing: 3px; white-space: nowrap; } }
+  .cover-ed .ed-ph { position: relative; overflow: hidden; }
+  .cover .cover-img, .cover-ed .cover-img, .cover-po > .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .cover-po::before { z-index: 1; }
   .shuttle-card { max-width: 340px; margin: 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; text-align: left; }
   .shuttle-card h3 { font-family: var(--serif); font-size: 16px; text-align: center; margin-bottom: 14px; }
   .shuttle-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 13.5px; }
@@ -247,7 +252,7 @@
 
   <!-- ============ 1. 표지 ============ -->
   <section class="cover">
-    <img id="coverImg" alt="메인 사진" />
+    <img class="cover-img" alt="메인 사진" />
     <div class="over">
       <div class="top" data-t="coverTop"></div>
       <div class="mid">
@@ -265,7 +270,7 @@
   <!-- 표지 ② 에디토리얼 -->
   <section class="cover-ed">
     <div class="ed-crow"><span>THE WEDDING</span><span data-t="dateNo"></span></div>
-    <div class="ed-ph" id="coverEdPh"></div>
+    <div class="ed-ph"><img class="cover-img" alt="메인 사진" /></div>
     <div>
       <div class="ed-nm" data-t="names"></div>
       <div class="ed-hr"></div>
@@ -275,7 +280,8 @@
   </section>
 
   <!-- 표지 ③ 세리프 포스터 -->
-  <section class="cover-po" id="coverPo">
+  <section class="cover-po">
+    <img class="cover-img" alt="메인 사진" />
     <div class="po-nm" data-t="names"></div>
     <div class="po-hr"></div>
     <div class="po-en" data-t="en"></div>
@@ -367,7 +373,7 @@
     <button class="btn" onclick="copyLink()">🔗 링크 복사</button>
   </section>
 
-  <div class="footer" data-t="footer"></div>
+  <div class="footer" id="footer" data-t="footer"></div>
 
 </div>
 
@@ -422,7 +428,7 @@
         <button type="button" onclick="segPick(this,'rsvpMeal')">안 함</button>
       </div>
     </div>
-    <button class="btn point" style="width:100%;margin-top:8px" onclick="submitRsvp()">전달하기</button>
+    <button class="btn point" style="width:100%;margin-top:8px" onclick="submitRsvp(this)">전달하기</button>
   </div>
 </div>
 
@@ -452,7 +458,12 @@
     "style": "1",
     "top": "WE ARE GETTING MARRIED",
     "joiner": "그리고",
-    "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80"
+    "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80",
+    "focus": {
+      "x": 50,
+      "y": 50,
+      "zoom": 1
+    }
   },
   "greeting": {
     "show": true,
@@ -597,13 +608,28 @@
     "label": "Share",
     "ogTitle": "오창휘 ♥ 유진희 결혼합니다",
     "ogDescription": "",
-    "ogImage": "https://picsum.photos/id/1015/800/800"
+    "ogImage": "https://picsum.photos/id/1015/800/800",
+    "kakaoKey": ""
   },
   "bgm": {
     "show": true,
     "src": "",
     "volume": 60,
     "loop": true
+  },
+  "order": [
+    "greeting",
+    "gallery",
+    "info",
+    "location",
+    "shuttle",
+    "account",
+    "guestbook",
+    "rsvp",
+    "share"
+  ],
+  "server": {
+    "scriptUrl": "https://script.google.com/macros/s/AKfycbytknKY7z7-e1tNB5YQ4F6U7b6kfwIt8y9ZEwBYufDH_t3s60PuFqiWR2Ku4Qv4pEO0/exec"
   }
 }
 </script>
@@ -615,6 +641,8 @@
    ========================================================= */
 const CONFIG = {
   scriptUrl: 'https://script.google.com/macros/s/AKfycbytknKY7z7-e1tNB5YQ4F6U7b6kfwIt8y9ZEwBYufDH_t3s60PuFqiWR2Ku4Qv4pEO0/exec',
+  kakaoSdk: 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js',
+  kakaoSri: 'sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj',
   pollMs: 15000,                                 // 방명록 자동 갱신 간격(ms)
 };
 const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
@@ -626,6 +654,14 @@ function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/
 const shown = list => (list || []).filter(x => x.show !== false);
 
 let C = JSON.parse($('contentData').textContent);
+
+const ORDER = ['greeting','gallery','info','location','shuttle','account','guestbook','rsvp','share'];
+const secEl = k => $('sec' + k[0].toUpperCase() + k.slice(1));
+function gasUrl(){
+  const u = C.server?.scriptUrl || '';
+  return /^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(u) ? u : CONFIG.scriptUrl;
+}
+function whenText(p){ return `${p.y}년 ${+p.mo}월 ${+p.d}일 ${p.ko}요일 ${p.apKo} ${p.h12}시${+p.mi ? ` ${+p.mi}분` : ''}`; }
 
 function dateParts(s){
   const [, y, mo, d, h, mi] = s.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
@@ -648,7 +684,7 @@ function render(c){
     greetingLabel: c.greeting.label, poem: c.greeting.poem, greetingBody: c.greeting.body,
     galleryLabel: c.gallery.label, galleryTitle: c.gallery.title,
     infoLabel: c.info.label, venue: c.wedding.venue,
-    when: `${p.y}년 ${+p.mo}월 ${+p.d}일 ${p.ko}요일 ${p.apKo} ${p.h12}시${+p.mi ? ` ${+p.mi}분` : ''}`,
+    when: whenText(p),
     locationLabel: c.location.label, locationTitle: c.location.title,
     address: c.location.address, place: c.location.place, tel: c.location.tel,
     shuttleTitle: c.shuttle.title, shuttleNote: c.shuttle.note,
@@ -660,13 +696,18 @@ function render(c){
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[el.dataset.t] ?? ''; });
   document.title = `결혼합니다 | ${g.full} ♥ ${b.full}`;
 
-  for(const k of ['greeting','gallery','info','location','shuttle','account','guestbook','rsvp','share']){
-    $('sec' + k[0].toUpperCase() + k.slice(1)).hidden = c[k].show === false;
-  }
+  const order = [...new Set([...(c.order || []).filter(k => ORDER.includes(k)), ...ORDER])];
+  const now = [...document.querySelectorAll('.wrap > section[id]')].map(s => s.id).join();
+  if(order.map(k => secEl(k).id).join() !== now) $('footer').before(...order.map(secEl));
+  for(const k of ORDER) secEl(k).hidden = c[k].show === false;
 
   if(!PICK) document.body.dataset.cover = c.cover.style;
-  setSrc($('coverImg'), c.cover.image);
-  for(const id of ['coverEdPh', 'coverPo']) $(id).style.backgroundImage = `url(${JSON.stringify(c.cover.image)})`;
+  const fo = { x: 50, y: 50, zoom: 1, ...c.cover.focus };
+  document.querySelectorAll('.cover-img').forEach(img => {
+    setSrc(img, c.cover.image);
+    img.style.objectPosition = img.style.transformOrigin = `${fo.x}% ${fo.y}%`;
+    img.style.transform = `scale(${fo.zoom})`;
+  });
 
   $('family').hidden = !c.greeting.showFamily;
   $('family').innerHTML = [[c.greeting.groomParents, c.greeting.groomRelation, g.name], [c.greeting.brideParents, c.greeting.brideRelation, b.name]]
@@ -688,6 +729,7 @@ function render(c){
 
   renderAccounts();
   renderBgm();
+  loadKakao();
 }
 
 function setSrc(img, src){
@@ -822,13 +864,9 @@ function toggleAcc(head){
 
 /* ---------- 시트 통신 헬퍼 ----------
    POST는 text/plain 으로 보내 preflight(OPTIONS)를 피함 → Apps Script CORS 회피 */
-function post(payload){
-  if(PREVIEW) return Promise.reject(new Error('미리보기에서는 전송되지 않습니다'));
-  return fetch(CONFIG.scriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-}
-async function postRead(payload){
+async function post(payload){
   if(PREVIEW) throw new Error('미리보기에서는 전송되지 않습니다');
-  const r = await fetch(CONFIG.scriptUrl, { method: 'POST', body: JSON.stringify(payload) });
+  const r = await fetch(gasUrl(), { method: 'POST', body: JSON.stringify(payload) });
   const j = await r.json();
   if(!j.ok) throw new Error(GB_ERR[j.error] || '처리하지 못했습니다');
   return j;
@@ -856,7 +894,7 @@ gbList.addEventListener('click', e => { const b = e.target.closest('.del'); if(b
 /* 구버전 Apps Script 는 배열을, 새 버전(v2)은 { version, list } 를 돌려준다 */
 function loadMsgs(){
   if(C.guestbook.show === false) return Promise.resolve();
-  return fetch(CONFIG.scriptUrl + '?action=guestbook&v=2')
+  return fetch(gasUrl() + '?action=guestbook&v=2')
     .then(r => r.json())
     .then(d => {
       gbEditable = !Array.isArray(d);
@@ -873,8 +911,7 @@ async function addMsg(){
   if(gbEditable && password.length < 4){ toast(GB_ERR.short_password); return; }
   const btn = $('gbSubmit'); btn.disabled = true;
   try {
-    if(gbEditable) await postRead({ type: 'guestbook', name, text, password });
-    else await post({ type: 'guestbook', name, text });
+    await post({ type: 'guestbook', name, text, ...(gbEditable && { password }) });
     $('gbName').value = $('gbText').value = $('gbPw').value = '';
     toast('축하 메시지가 등록되었습니다');
     loadMsgs();
@@ -900,7 +937,7 @@ async function submitGbEdit(type){
   const btns = $('gbEditBtns').querySelectorAll('button');
   btns.forEach(b => b.disabled = true);
   try {
-    await postRead({ type, id: gbEditId, text, password });
+    await post({ type, id: gbEditId, text, password });
     closeGbEdit();
     toast(type === 'guestbook_edit' ? '수정되었습니다' : '삭제되었습니다');
     await loadMsgs();
@@ -922,7 +959,7 @@ function segPick(btn, groupId){
   group.dataset.val = btn.textContent.trim();
 }
 
-function submitRsvp(){
+async function submitRsvp(btn){
   const name = document.getElementById('rsvpName').value.trim();
   if(!name){ toast('성함을 입력해주세요'); return; }
   const payload = {
@@ -933,15 +970,38 @@ function submitRsvp(){
     count:  document.getElementById('rsvpCount').value,
     meal:   document.getElementById('rsvpMeal').dataset.val,
   };
-  post(payload)
-    .then(() => { closeRsvp(); toast('참석 의사가 전달되었습니다. 감사합니다!'); })
-    .catch(e => toast(PREVIEW ? e.message : '전달에 실패했습니다'));
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = '전달 중…';
+  try {
+    await post(payload);
+    closeRsvp(); toast('참석 의사가 전달되었습니다. 감사합니다!');
+  } catch(e) { toast(PREVIEW ? e.message : '전달하지 못했습니다. 다시 시도해주세요'); }
+  btn.disabled = false; btn.textContent = label;
 }
 
 /* ---------- 공유 ---------- */
+let kakaoKey = '';
+function loadKakao(){
+  const key = C.share.kakaoKey;
+  if(PREVIEW || !key || kakaoKey) return;
+  kakaoKey = key;
+  const s = document.createElement('script');
+  s.src = CONFIG.kakaoSdk; s.integrity = CONFIG.kakaoSri; s.crossOrigin = 'anonymous';
+  s.onload = () => { try { Kakao.init(key); } catch(e) { console.warn(e); } };
+  document.head.appendChild(s);
+}
 function shareKakao(){
-  /* 실제 사용: Kakao SDK 로드 후 Kakao.Share.sendDefault(...) 호출 */
-  copyText(location.href, '카카오 SDK 연결 전 — 링크를 복사했습니다');
+  const url = location.origin + location.pathname, s = C.share;
+  const link = { mobileWebUrl: url, webUrl: url };
+  try {
+    if(!window.Kakao?.isInitialized()) throw new Error('Kakao SDK 미연결');
+    Kakao.Share.sendDefault({
+      objectType: 'feed',
+      content: { title: s.ogTitle || document.title, description: s.ogDescription || whenText(dateParts(C.wedding.date)),
+        imageUrl: s.ogImage ? new URL(s.ogImage, url).href : '', link },
+      buttons: [{ title: '청첩장 보기', link }],
+    });
+  } catch(e) { console.warn(e); copyText(url, '링크를 복사했습니다. 카카오톡에 붙여넣어 주세요'); }
 }
 function copyLink(){ copyText(location.href, '링크가 복사되었습니다'); }
 
@@ -986,7 +1046,12 @@ if(PICK){
 render(C);
 if(PREVIEW){
   addEventListener('message', e => {
-    if(e.origin === location.origin && e.source === parent && e.data?.type === 'preview') render(e.data.content);
+    if(e.origin !== location.origin || e.source !== parent) return;
+    if(e.data?.type === 'preview') render(e.data.content);
+    if(e.data?.type === 'focus'){
+      const sec = ORDER.includes(e.data.key) ? secEl(e.data.key) : null;
+      if(!sec?.hidden) scrollTo({ top: sec ? sec.offsetTop : 0, behavior: 'smooth' });
+    }
   });
   parent.postMessage({ type: 'preview-ready' }, location.origin);
 } else {

@@ -20,7 +20,12 @@
     "style": "1",
     "top": "WE ARE GETTING MARRIED",
     "joiner": "그리고",
-    "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80"
+    "image": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80",
+    "focus": {
+      "x": 50,
+      "y": 50,
+      "zoom": 1
+    }
   },
   "greeting": {
     "show": true,
@@ -165,12 +170,27 @@
     "label": "Share",
     "ogTitle": "오창휘 ♥ 유진희 결혼합니다",
     "ogDescription": "",
-    "ogImage": "https://picsum.photos/id/1015/800/800"
+    "ogImage": "https://picsum.photos/id/1015/800/800",
+    "kakaoKey": ""
   },
   "bgm": {
     "show": true,
     "src": "",
     "volume": 60,
     "loop": true
+  },
+  "order": [
+    "greeting",
+    "gallery",
+    "info",
+    "location",
+    "shuttle",
+    "account",
+    "guestbook",
+    "rsvp",
+    "share"
+  ],
+  "server": {
+    "scriptUrl": "https://script.google.com/macros/s/AKfycbytknKY7z7-e1tNB5YQ4F6U7b6kfwIt8y9ZEwBYufDH_t3s60PuFqiWR2Ku4Qv4pEO0/exec"
   }
 }

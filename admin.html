@@ -59,10 +59,36 @@
   .gal button:disabled { opacity: .3; }
   audio { width: 100%; margin-bottom: 8px; }
 
+  .sec .grip { flex: 0 0 auto; padding: 12px 6px 12px 12px; color: var(--muted); cursor: grab; touch-action: none; }
+  .sec .grip + button { padding-left: 4px; }
+  .sorting .sec-b { display: none; }
+  .drag { opacity: .45; pointer-events: none; outline: 2px dashed var(--point); }
+  .note { font-size: 13px; color: var(--muted); margin: 16px 4px 8px; }
+  .gal .gi { cursor: grab; position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .gal .gi img { pointer-events: none; }
+  .gal .gi button { position: absolute; top: 5px; right: 5px; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; }
+  .gal .gi span { position: absolute; left: 6px; bottom: 5px; padding: 0 7px; border-radius: 9px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; }
+  .thumb { position: relative; width: 120px; height: 260px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; }
+  .thumb img, #cropFrame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > input { flex: 1 1 220px; width: auto !important; }
+  .res { font-size: 14px; margin-top: 6px; }
+  dialog { border: 0; border-radius: 14px; background: var(--paper); color: inherit; padding: 22px; margin: auto; width: min(400px, calc(100vw - 24px)); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog h2 { font-size: 17px; margin-bottom: 10px; }
+  dialog p { font-size: 14px; white-space: pre-line; }
+  dialog .row { justify-content: flex-end; margin-top: 16px; }
+  #cropFrame { position: relative; overflow: hidden; height: min(55vh, 520px); aspect-ratio: 9 / 19.5; margin: 10px auto 14px; border-radius: 14px; background: #ddd; cursor: move; touch-action: none; }
+  #cropFrame img { pointer-events: none; }
+  progress { width: 100%; height: 14px; accent-color: var(--point); }
+
   @media (max-width: 860px) {
     .main { display: block; padding: 10px; }
     #tab { display: block; }
     header h1 { display: none; }
+    header { padding: 8px 10px; gap: 6px; }
+    header .b { padding: 8px 10px; font-size: 14px; }
+    #status { line-height: 1.35; }
     .prev { display: none; position: static; height: calc(100vh - 84px); }
     body.pv .prev { display: block; } body.pv #form { display: none; }
   }
@@ -108,6 +134,26 @@
   </div>
 </div>
 
+<dialog id="crop">
+  <h2>표지에 보일 영역</h2>
+  <p>사진을 끌어 위치를 맞추고, 아래 막대로 확대하세요.</p>
+  <div id="cropFrame" tabindex="0" role="group" aria-label="사진 위치. 방향키로 옮길 수 있습니다"><img id="cropImg" alt="" /></div>
+  <label for="cropZoom">확대</label>
+  <input id="cropZoom" type="range" min="1" max="3" step="0.01" />
+  <div class="row"><button class="b" id="cropNo" type="button">취소</button><button class="b p" id="cropOk" type="button">적용</button></div>
+</dialog>
+
+<dialog id="ask">
+  <h2>게시하지 않은 수정 내용이 있습니다</h2>
+  <p id="askText"></p>
+  <div class="row"><button class="b d" id="askNo" type="button">버리기</button><button class="b p" id="askYes" type="button">이어서 편집</button></div>
+</dialog>
+
+<dialog id="prog">
+  <h2 id="progText" role="status"></h2>
+  <progress id="progBar"></progress>
+</dialog>
+
 <script>
 const REPO = 'JINHEE-YU/invitation', BRANCH = 'main', SITE = 'https://jinhee-yu.github.io/invitation/';
 const API = 'https://api.github.com/repos/' + REPO, KEY = 'invitation-admin-token';
@@ -117,6 +163,18 @@ const $ = id => document.getElementById(id);
 let token = '', C = null, saved = '', baseSha = null, busy = false, uid = 0;
 const pending = new Map();   // 저장소 경로 → { blob, url } : 아직 게시하지 않은 파일
 const open = new Set(['cover']);
+const ORDER = ['greeting', 'gallery', 'info', 'location', 'shuttle', 'account', 'guestbook', 'rsvp', 'share'];
+const FOCUS = { x: 50, y: 50, zoom: 1 };
+const GAS_RE = /^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/;
+
+// 이전 버전 content.json 에 없는 값을 채운다
+function normalize(c){
+  c.order = [...new Set([...(c.order || []).filter(k => ORDER.includes(k)), ...ORDER])];
+  c.cover.focus = { ...FOCUS, ...c.cover.focus };
+  c.share.kakaoKey ??= '';
+  c.server = { scriptUrl: '', ...c.server };
+  return c;
+}
 
 /* ---------- 입력 화면 정의 ---------- */
 const t = (path, label, hint) => ({ type: 'text', path, label, hint });
@@ -137,7 +195,7 @@ const SECTIONS = [
   ] },
   { key: 'cover', title: '표지', fields: [
     { type: 'select', path: 'cover.style', label: '디자인', options: [['1', '1. 사진 전체'], ['2', '2. 에디토리얼'], ['3', '3. 포스터']] },
-    { type: 'image', path: 'cover.image', label: '표지 사진' },
+    { type: 'cover', path: 'cover.image', label: '표지 사진' },
     t('cover.top', '상단 문구', '1번 디자인에만 표시됩니다.'), t('cover.joiner', '이름 사이 문구', '1번 디자인에만 표시됩니다.'),
   ] },
   { key: 'greeting', title: '인사말', toggle: true, fields: [
@@ -178,10 +236,15 @@ const SECTIONS = [
     t('share.label', '영문 제목'), t('share.ogTitle', '카카오톡 미리보기 제목'),
     t('share.ogDescription', '카카오톡 미리보기 설명', '비우면 예식 일시가 들어갑니다.'),
     { type: 'image', path: 'share.ogImage', label: '카카오톡 미리보기 사진' },
+    t('share.kakaoKey', '카카오 JavaScript 키', '비우면 카카오톡 공유 버튼이 링크 복사로 동작합니다. Kakao Developers 앱의 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 https://jinhee-yu.github.io 를 등록해야 합니다.'),
   ] },
   { key: 'bgm', title: '배경음악', toggle: true, fields: [
     { type: 'audio', path: 'bgm.src', label: '음악 파일' },
     { type: 'range', path: 'bgm.volume', label: '음량', hint: 'iPhone에서는 기기 음량을 따릅니다.' }, check('bgm.loop', '반복 재생'),
+  ] },
+  { key: 'server', title: '방명록·참석 의사 저장 주소', fields: [
+    { type: 'server', path: 'server.scriptUrl', label: '방명록 서버 주소 (Apps Script)', hint: '방명록과 참석 의사 저장에 함께 쓰입니다. 주소를 바꿔도 기존 글은 옮겨지지 않습니다. 비우면 기본 주소를 씁니다.' },
+    { type: 'sheet', label: '구글 시트 주소 (바로가기)', hint: '이 기기에만 저장됩니다. 실제 저장 시트를 바꾸려면 Code.gs 의 SHEET_ID 를 고쳐 다시 배포해야 합니다.' },
   ] },
 ];
 
@@ -201,21 +264,106 @@ function changed(redraw){
   $('publish').disabled = busy || !token || !isDirty();
   if(redraw) draw();
   sendPreview();
+  queueDraft();
 }
 function setStatus(s){ $('status').textContent = s; }
 
 function draw(){
-  $('form').replaceChildren(...SECTIONS.map(s => {
-    const body = el('div', { className: 'sec-b', hidden: !open.has(s.key) }, ...s.fields.map(f => field(f, C)));
-    const btn = el('button', { type: 'button', textContent: s.title });
-    btn.setAttribute('aria-expanded', open.has(s.key));
-    btn.onclick = () => {
-      body.hidden = !body.hidden;
-      body.hidden ? open.delete(s.key) : open.add(s.key);
-      btn.setAttribute('aria-expanded', !body.hidden);
+  const by = k => card(SECTIONS.find(s => s.key === k));
+  const box = el('div', { id: 'orderBox' }, ...C.order.map(by));
+  sortable(box, { item: '.sec', handle: '.grip', commit: (a, b) => { reorder(C.order, a, b); changed(true); } });
+  $('form').replaceChildren(by('basic'), by('cover'),
+    el('div', { className: 'note', textContent: '⠿ 를 끌면 섹션 순서를 바꿀 수 있습니다.' }), box, by('bgm'), by('server'));
+}
+
+function card(s){
+  const body = el('div', { className: 'sec-b', hidden: !open.has(s.key) }, ...s.fields.map(f => field(f, C)));
+  const btn = el('button', { type: 'button', textContent: s.title });
+  btn.setAttribute('aria-expanded', open.has(s.key));
+  btn.onclick = () => {
+    body.hidden = !body.hidden;
+    body.hidden ? open.delete(s.key) : open.add(s.key);
+    btn.setAttribute('aria-expanded', !body.hidden);
+    if(!body.hidden) focusPreview(s.key);
+  };
+  let grip = null;
+  if(ORDER.includes(s.key)){
+    grip = el('button', { type: 'button', className: 'grip', textContent: '⠿' });
+    grip.setAttribute('aria-label', s.title + ' 순서 변경. 위아래 방향키로 옮길 수 있습니다');
+  }
+  const n = el('div', { className: 'sec' }, el('div', { className: 'sec-h' }, grip, btn, s.toggle ? toggle(C, s.key + '.show', '보이기') : null), body);
+  body.addEventListener('focusin', () => { if(focusKey !== s.key) focusPreview(s.key); });
+  return n;
+}
+
+/* ---------- 끌어서 순서 바꾸기 ---------- */
+function reorder(a, from, to){ a.splice(to, 0, ...a.splice(from, 1)); }
+
+// hold: 터치에서 길게 눌러야 시작 (목록 스크롤과 구분하기 위해)
+function sortable(box, { item, handle, hold = 0, commit }){
+  const list = () => [...box.children].filter(x => x.matches(item));
+  let d = null;
+  const begin = () => {
+    d.on = true;
+    const top = d.el.getBoundingClientRect().top;
+    box.classList.add('sorting'); d.el.classList.add('drag');
+    scrollBy(0, d.el.getBoundingClientRect().top - top);
+    const tick = () => {
+      if(!d?.on) return;
+      const v = d.y < 90 ? -10 : d.y > innerHeight - 60 ? 10 : 0;
+      if(v){ scrollBy(0, v); place(); }
+      requestAnimationFrame(tick);
     };
-    return el('div', { className: 'sec' }, el('div', { className: 'sec-h' }, btn, s.toggle ? toggle(C, s.key + '.show', '보이기') : null), body);
-  }));
+    tick();
+  };
+  const place = () => {
+    const over = document.elementFromPoint(d.x, d.y)?.closest(item);
+    if(!over || over === d.el || over.parentNode !== box) return;
+    const l = list();
+    l.indexOf(over) > l.indexOf(d.el) ? over.after(d.el) : over.before(d.el);
+  };
+  const onMove = e => {
+    if(e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if(!d.on){
+      if(Math.hypot(d.x - d.x0, d.y - d.y0) < 6) return;
+      if(d.timer) return end(false);
+      begin();
+    }
+    place();
+  };
+  const onUp = e => { if(e.pointerId === d.id) end(e.type === 'pointerup'); };
+  const end = ok => {
+    const { el: n, from, on, timer } = d;
+    clearTimeout(timer); d = null;
+    document.removeEventListener('pointermove', onMove);
+    for(const t of ['pointerup', 'pointercancel']) document.removeEventListener(t, onUp);
+    if(!on) return;
+    box.classList.remove('sorting'); n.classList.remove('drag');
+    const to = list().indexOf(n);
+    if(ok && to !== from) commit(from, to); else draw();
+  };
+  box.addEventListener('pointerdown', e => {
+    const h = e.target.closest(handle);
+    if(d || !h || e.button || (e.target !== h && e.target.closest('button'))) return;
+    const n = h.closest(item);
+    d = { id: e.pointerId, el: n, from: list().indexOf(n), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+    if(hold && e.pointerType === 'touch') d.timer = setTimeout(() => { d.timer = 0; begin(); }, hold);
+    document.addEventListener('pointermove', onMove);
+    for(const t of ['pointerup', 'pointercancel']) document.addEventListener(t, onUp);
+  });
+  box.addEventListener('touchmove', e => { if(d?.on) e.preventDefault(); }, { passive: false });
+  box.addEventListener('contextmenu', e => { if(d) e.preventDefault(); });
+  box.addEventListener('dragstart', e => e.preventDefault());
+  box.addEventListener('keydown', e => {
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+    if(!step || !e.target.matches(handle)) return;
+    e.preventDefault();
+    const l = list(), from = l.indexOf(e.target.closest(item)), to = from + step;
+    if(to < 0 || to >= l.length) return;
+    commit(from, to);
+    $(box.id).querySelectorAll(handle)[to].focus();
+  });
 }
 
 function toggle(o, path, label){
@@ -227,8 +375,8 @@ function toggle(o, path, label){
 function field(f, o){
   if(f.type === 'check') return el('div', { className: 'f' }, toggle(o, f.path, f.label));
   const hint = f.hint ? el('div', { className: 'hint', textContent: f.hint }) : null;
-  if(['list', 'gallery', 'image', 'audio'].includes(f.type)){
-    const make = { list: listField, gallery: galleryField, image: imageField, audio: audioField }[f.type];
+  const make = { list: listField, gallery: galleryField, image: imageField, audio: audioField, cover: coverField, server: serverField, sheet: sheetField }[f.type];
+  if(make){
     return el('div', { className: 'f' }, el('div', { className: 'lb', textContent: f.label }), ...make(f, o), hint);
   }
   let i;
@@ -267,8 +415,9 @@ function picker(label, accept, multiple, onfiles){
   i.onchange = async () => {
     const files = [...i.files]; i.value = '';
     if(!files.length) return;
-    setStatus('파일 처리 중…');
-    try { await onfiles(files); } catch(e) { alert(e.message); }
+    progress('파일 준비 중…');
+    try { await onfiles(files); } catch(e) { progress(null); alert(e.message); }
+    progress(null);
     changed(true);
   };
   return el('span', {}, el('button', { type: 'button', className: 'b s', textContent: label, onclick: () => i.click() }), i);
@@ -282,23 +431,132 @@ function imageField(f, o){
   ];
 }
 
+function progress(text, done, total){
+  const d = $('prog');
+  if(text == null){ if(d.open) d.close(); return; }
+  $('progText').textContent = text;
+  if(total){ $('progBar').max = total; $('progBar').value = done; } else $('progBar').removeAttribute('value');
+  if(!d.open) d.showModal();
+}
+$('prog').addEventListener('cancel', e => e.preventDefault());
+
+function focusStyle(img, f){
+  img.style.objectPosition = img.style.transformOrigin = `${f.x}% ${f.y}%`;
+  img.style.transform = `scale(${f.zoom})`;
+}
+
+function coverField(f, o){
+  const v = get(o, f.path), img = el('img', { src: url(v), alt: '' });
+  focusStyle(img, o.cover.focus);
+  return [
+    el('div', { className: 'thumb' }, img),
+    el('div', { className: 'row' },
+      picker('사진 바꾸기', 'image/*', false, async ([x]) => {
+        const path = await addImage(x, 2000);
+        progress(null);
+        const r = await cropDialog(url(path), FOCUS);
+        if(!r){ pending.delete(path); return; }
+        o.cover.image = path; o.cover.focus = r;
+      }),
+      el('button', { type: 'button', className: 'b s', textContent: '영역 조절', onclick: async () => {
+        const r = await cropDialog(url(v), o.cover.focus);
+        if(r){ o.cover.focus = r; changed(true); }
+      } })),
+  ];
+}
+
+// 사진은 자르지 않고 위치(%)와 확대 비율만 저장한다. 화면 비율이 달라도 고른 부분이 중심이 된다
+function cropDialog(src, focus){
+  const dlg = $('crop'), box = $('cropFrame'), img = $('cropImg'), zoom = $('cropZoom');
+  const f = { ...focus }, clamp = v => Math.min(100, Math.max(0, v));
+  const paint = () => focusStyle(img, f);
+  const shift = (dx, dy) => {
+    const W = box.clientWidth, H = box.clientHeight;
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * f.zoom;
+    const ow = img.naturalWidth * s - W, oh = img.naturalHeight * s - H;
+    if(ow > .5) f.x = clamp(f.x - dx / ow * 100);
+    if(oh > .5) f.y = clamp(f.y - dy / oh * 100);
+    paint();
+  };
+  img.src = src; zoom.value = f.zoom; paint();
+  let last = null;
+  box.onpointerdown = e => { last = [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); };
+  box.onpointermove = e => { if(last){ shift(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; } };
+  box.onpointerup = box.onpointercancel = () => { last = null; };
+  box.onkeydown = e => {
+    const k = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+    if(k){ e.preventDefault(); shift(...k); }
+  };
+  zoom.oninput = () => { f.zoom = +zoom.value; paint(); };
+  dlg.showModal();
+  return new Promise(ok => {
+    let r = null;
+    $('cropOk').onclick = () => { r = { x: +f.x.toFixed(1), y: +f.y.toFixed(1), zoom: f.zoom }; dlg.close(); };
+    $('cropNo').onclick = () => dlg.close();
+    dlg.onclose = () => ok(r);
+  });
+}
+
 function galleryField(f, o){
   const a = get(o, f.path);
-  const btn = (text, label, onclick, disabled) => {
-    const b = el('button', { type: 'button', textContent: text, onclick, disabled: !!disabled });
-    b.setAttribute('aria-label', label); return b;
-  };
+  const box = el('div', { className: 'gal', id: 'galBox' }, ...a.map((src, i) => {
+    const del = el('button', { type: 'button', textContent: '✕', onclick: () => { a.splice(i, 1); changed(true); } });
+    del.setAttribute('aria-label', `사진 ${i + 1} 삭제`);
+    const n = el('figure', { className: 'gi', tabIndex: 0 }, el('img', { src: url(src), alt: '', loading: 'lazy', draggable: false }), del, el('span', { textContent: i + 1 }));
+    n.setAttribute('aria-label', `사진 ${i + 1}. 방향키로 순서를 바꿀 수 있습니다`);
+    return n;
+  }));
+  sortable(box, { item: '.gi', handle: '.gi', hold: 300, commit: (x, y) => { reorder(a, x, y); changed(true); } });
   return [
-    el('div', { className: 'gal' }, ...a.map((src, i) => el('figure', {}, el('img', { src: url(src), alt: `사진 ${i + 1}`, loading: 'lazy' }),
-      el('div', {}, btn('◀', `사진 ${i + 1} 앞으로`, () => move(a, i, -1), i === 0),
-        btn('✕', `사진 ${i + 1} 삭제`, () => { a.splice(i, 1); changed(true); }),
-        btn('▶', `사진 ${i + 1} 뒤로`, () => move(a, i, 1), i === a.length - 1))))),
+    el('div', { className: 'hint', textContent: '사진을 끌어 순서를 바꾸세요. 휴대폰에서는 길게 누른 뒤 끌면 됩니다.' }),
+    box,
     picker('+ 사진 추가 (여러 장 가능)', 'image/*', true, async files => {
       const failed = [];
-      for(const x of files){ try { a.push(await addImage(x, 1600)); } catch(e) { failed.push(e.message); } }
-      if(failed.length) throw new Error(failed.join('\n'));
+      for(const [i, x] of files.entries()){
+        progress(`사진 준비 중 ${i + 1}/${files.length}`, i, files.length);
+        try { a.push(await addImage(x, 1600)); } catch(e) { failed.push(e.message); }
+      }
+      if(failed.length) throw new Error(`${files.length - failed.length}장 추가, ${failed.length}장 실패\n${failed.join('\n')}`);
     }),
   ];
+}
+
+/* ---------- 방명록 저장 주소 ---------- */
+async function testServer(u){
+  if(!GAS_RE.test(u)) return { ok: false, text: '❌ https://script.google.com/…/exec 형식의 주소가 아닙니다' };
+  try {
+    const r = await fetch(u + '?action=guestbook&v=2', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    const j = await r.json(), old = Array.isArray(j);
+    if(!old && !Array.isArray(j.list)) throw 0;
+    return { ok: true, text: `✅ 연결됨 · 글 ${(old ? j : j.list).length}개 · ${old ? '수정·삭제 미지원 (Code.gs 새 버전 배포 필요)' : '수정·삭제 지원'}` };
+  } catch { return { ok: false, text: '❌ 연결하지 못했습니다. 주소와 배포 설정(액세스 권한: 모든 사용자)을 확인해주세요' }; }
+}
+
+function serverField(f, o){
+  const i = el('input', { type: 'url', value: get(o, f.path), placeholder: 'https://script.google.com/macros/s/.../exec' });
+  const res = el('div', { className: 'res' });
+  i.setAttribute('aria-label', f.label); res.setAttribute('role', 'status');
+  i.oninput = () => { set(o, f.path, i.value.trim()); res.textContent = ''; changed(); };
+  const b = el('button', { type: 'button', className: 'b', textContent: '연결 확인', onclick: async () => {
+    b.disabled = true; res.textContent = '확인 중…';
+    res.textContent = (await testServer(i.value.trim())).text; b.disabled = false;
+  } });
+  return [el('div', { className: 'row' }, i, b), res];
+}
+
+const SHEET_KEY = 'invitation-admin-sheet';
+function sheetField(f){
+  const i = el('input', { type: 'url', value: localStorage.getItem(SHEET_KEY) || '', placeholder: 'https://docs.google.com/spreadsheets/d/...' });
+  i.setAttribute('aria-label', f.label);
+  i.oninput = () => localStorage.setItem(SHEET_KEY, i.value.trim());
+  if(!i.value) fetch('Code.gs').then(r => r.ok ? r.text() : '').then(s => {
+    const id = s.match(/SHEET_ID = '([\w-]+)'/)?.[1];
+    if(id && !i.value) i.value = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+  }).catch(() => {});
+  return [el('div', { className: 'row' }, i, el('button', { type: 'button', className: 'b', textContent: '시트 열기', onclick: () => {
+    if(/^https:\/\/docs\.google\.com\/spreadsheets\//.test(i.value.trim())) window.open(i.value.trim(), '_blank', 'noopener');
+    else alert('구글 시트 주소를 입력해주세요.');
+  } }))];
 }
 
 function audioField(f, o){
@@ -353,6 +611,55 @@ addEventListener('message', e => {
   if(e.origin === location.origin && e.source === $('frame').contentWindow && e.data?.type === 'preview-ready') sendPreview();
 });
 
+let focusKey = '';
+function focusPreview(key){
+  focusKey = key;
+  $('frame').contentWindow?.postMessage({ type: 'focus', key }, location.origin);
+}
+
+/* ---------- 임시 저장 (이 기기의 IndexedDB) ---------- */
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open('invitation-admin', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('draft');
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+db.catch(() => {});
+async function draftStore(mode, fn){
+  const tx = (await db).transaction('draft', mode), q = fn(tx.objectStore('draft'));
+  return new Promise((ok, no) => { tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error); });
+}
+let draftTimer, draftWait = false;
+function queueDraft(){
+  clearTimeout(draftTimer); draftWait = true;
+  draftTimer = setTimeout(saveDraft, 400);
+}
+async function saveDraft(){
+  const dirty = isDirty(), snap = JSON.stringify(C);
+  try {
+    if(dirty){
+      const files = [...localFiles(C)].filter(p => pending.has(p)).map(p => [p, pending.get(p).blob]);
+      await draftStore('readwrite', s => s.put({ content: snap, base: saved, files, at: Date.now() }, 'draft'));
+    } else await draftStore('readwrite', s => s.delete('draft'));
+    if(snap !== JSON.stringify(C)) return;
+    draftWait = false;
+    if(dirty && !busy) setStatus('이 기기에 임시 저장됨 · 게시 전');
+  } catch { if(dirty) setStatus('임시 저장 실패 · 창을 닫으면 수정 내용이 사라집니다'); }
+}
+async function restoreDraft(){
+  const d = await draftStore('readonly', s => s.get('draft')).catch(() => null);
+  if(!d || d.content === saved) return;
+  $('askText').textContent = `${new Date(d.at).toLocaleString('ko-KR')}에 임시 저장했습니다.`
+    + (d.base !== saved ? '\n\n⚠️ 그 뒤 다른 기기에서 게시한 내용이 있습니다. 이어서 편집해 게시하면 그 내용을 덮어씁니다.' : '');
+  const dlg = $('ask');
+  dlg.oncancel = e => e.preventDefault();
+  dlg.showModal();
+  const yes = await new Promise(ok => { $('askYes').onclick = () => ok(true); $('askNo').onclick = () => ok(false); });
+  dlg.close();
+  if(!yes) return;
+  for(const [p, blob] of d.files) pending.set(p, { blob, url: URL.createObjectURL(blob) });
+  C = normalize(JSON.parse(d.content));
+}
+
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}){
   const r = await fetch(API + path, {
@@ -402,40 +709,46 @@ async function publish(){
   if(busy || !isDirty()) return;
   const bad = C.account.groups.some(g => g.items.some(a => a.show && !a.number.trim()));
   if(bad && !confirm('계좌번호가 비어 있는 항목이 있습니다. 그대로 게시할까요?')) return;
-  if(!confirm('변경한 내용을 실제 청첩장에 게시할까요?')) return;
+  const su = C.server.scriptUrl;
+  if(su && su !== JSON.parse(saved).server.scriptUrl){
+    setStatus('방명록 주소 확인 중…');
+    const r = await testServer(su);
+    if(!r.ok && !confirm(r.text + '\n\n이대로 게시하면 방명록과 참석 의사를 받지 못할 수 있습니다. 그래도 게시할까요?')) return changed();
+  }
+  if(!confirm('변경한 내용을 실제 청첩장에 게시할까요?')) return changed();
   busy = true; $('publish').disabled = true;
   const c = JSON.parse(JSON.stringify(C)), prev = JSON.parse(saved);
   try {
-    setStatus('최신 상태 확인 중…');
+    progress('최신 상태 확인 중…');
     const head = await headSha();
     if(head !== baseSha && await readFile('content.json', head) !== await readFile('content.json', baseSha)){
-      throw new Error('다른 기기에서 먼저 게시한 내용이 있어 중단했습니다.\n새로고침하면 최신 내용을 불러오지만, 지금 수정한 내용은 사라집니다. 필요한 문구를 복사해 두세요.');
+      throw new Error('다른 기기에서 먼저 게시한 내용이 있어 중단했습니다.\n수정한 내용은 이 기기에 임시 저장되어 있습니다. 새로고침하면 최신 내용과 비교해 이어서 편집할지 고를 수 있습니다.');
     }
     const html = buildIndex(await readFile('index.html', head), c);
     const used = localFiles(c), tree = [];
+    const now = new Set((await gh(`/git/trees/${head}?recursive=1`)).tree.map(x => x.path));
+    const lost = [...used].filter(p => !pending.has(p) && !now.has(p));
+    if(lost.length) throw new Error('저장소에 없는 파일이 있어 중단했습니다. 해당 사진이나 음악을 다시 올려주세요.\n' + lost.join('\n'));
     const uploads = [...used].filter(p => pending.has(p));
     for(const [i, path] of uploads.entries()){
-      setStatus(`파일 올리는 중… ${i + 1}/${uploads.length}`);
+      progress(`파일 올리는 중 ${i + 1}/${uploads.length}`, i, uploads.length);
       const b = await gh('/git/blobs', { method: 'POST', body: { content: await toBase64(pending.get(path).blob), encoding: 'base64' } });
       tree.push({ path, mode: '100644', type: 'blob', sha: b.sha });
     }
-    const dropped = [...localFiles(prev)].filter(p => !used.has(p));
-    if(dropped.length){
-      const now = new Set((await gh(`/git/trees/${head}?recursive=1`)).tree.map(x => x.path));
-      dropped.filter(p => now.has(p)).forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
-    }
+    const dropped = [...localFiles(prev)].filter(p => !used.has(p) && now.has(p));
+    dropped.forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
     tree.push({ path: 'content.json', mode: '100644', type: 'blob', content: JSON.stringify(c, null, 2) + '\n' },
       { path: 'index.html', mode: '100644', type: 'blob', content: html });
-    setStatus('게시 중…');
+    progress('게시 중…');
     const base = await gh('/git/commits/' + head);
     const tr = await gh('/git/trees', { method: 'POST', body: { base_tree: base.tree.sha, tree } });
     const cm = await gh('/git/commits', { method: 'POST', body: { message: '관리자 페이지에서 내용 수정', tree: tr.sha, parents: [head] } });
     await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: cm.sha, force: false } });
     baseSha = cm.sha; saved = JSON.stringify(c);
-    busy = false; changed();
+    progress(null); busy = false; changed();
     setStatus((isDirty() ? '게시 완료. 그 뒤 수정한 내용은 아직 게시 전입니다. ' : '게시 완료. ') + '1~2분 뒤 반영됩니다.');
   } catch(e) {
-    busy = false; changed(); setStatus('게시하지 못했습니다'); alert(e.message);
+    progress(null); busy = false; changed(); setStatus('게시하지 못했습니다'); alert(e.message);
   }
 }
 
@@ -451,7 +764,8 @@ async function start(tk){
       if(!r.ok) throw new Error('content.json 을 불러오지 못했습니다.');
       text = await r.text();
     }
-    C = JSON.parse(text); saved = JSON.stringify(C);
+    C = normalize(JSON.parse(text)); saved = JSON.stringify(C);
+    await restoreDraft();
     $('login').hidden = true; $('app').hidden = false;
     $('frame').src = 'index.html?preview=1';
     changed(true);
@@ -473,13 +787,12 @@ $('loginForm').onsubmit = async e => {
 };
 $('tryBtn').onclick = () => start('');
 $('publish').onclick = publish;
-$('tab').onclick = () => { $('tab').textContent = document.body.classList.toggle('pv') ? '편집' : '미리보기'; };
+$('tab').onclick = () => { $('tab').textContent = document.body.classList.toggle('pv') ? '편집' : '미리보기'; if(focusKey) focusPreview(focusKey); };
 $('logout').onclick = () => {
-  if(isDirty() && !confirm('게시하지 않은 변경이 사라집니다. 나갈까요?')) return;
   localStorage.removeItem(KEY); sessionStorage.removeItem(KEY);
-  saved = JSON.stringify(C); location.reload();
+  location.reload();
 };
-addEventListener('beforeunload', e => { if(isDirty()) e.preventDefault(); });
+addEventListener('beforeunload', e => { if(draftWait && isDirty()) e.preventDefault(); });
 
 const kept = sessionStorage.getItem(KEY) || localStorage.getItem(KEY);
 if(kept) start(kept);
