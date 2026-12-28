@@ -172,7 +172,8 @@ function normalize(c){
   c.order = [...new Set([...(c.order || []).filter(k => ORDER.includes(k)), ...ORDER])];
   c.cover.focus = { ...FOCUS, ...c.cover.focus };
   c.share.kakaoKey ??= '';
-  c.server = { scriptUrl: '', ...c.server };
+  for(const k of ['guestbook', 'rsvp']) c[k].scriptUrl ??= c.server?.scriptUrl ?? '';
+  delete c.server;
   return c;
 }
 
@@ -186,6 +187,10 @@ const accountItems = i => ({
   blank: { show: true, name: '', bank: '', number: '' },
   fields: [t('name', '예금주 (예: 신랑 오창휘)'), t('bank', '은행'), t('number', '계좌번호')],
 });
+const storage = (key, name) => [
+  { type: 'server', path: key + '.scriptUrl', label: name + ' 저장 주소 (Apps Script)', hint: '주소를 바꿔도 기존에 저장된 내용은 옮겨지지 않습니다. 비우면 기본 주소를 씁니다.' },
+  { type: 'sheet', key, label: name + ' 구글 시트 (바로가기)', hint: '이 기기에만 저장됩니다. 실제 저장 시트를 바꾸려면 Code.gs 의 SHEET_ID 를 고쳐 다시 배포해야 합니다.' },
+];
 const SECTIONS = [
   { key: 'basic', title: '기본 정보', fields: [
     { type: 'datetime', path: 'wedding.date', label: '예식 일시', hint: '표지·달력·카운트다운·맨 아래 문구에 모두 반영됩니다.' },
@@ -228,9 +233,9 @@ const SECTIONS = [
     check('account.groups.0.show', '신랑측 표시'), t('account.groups.0.title', '신랑측 제목'), accountItems(0),
     check('account.groups.1.show', '신부측 표시'), t('account.groups.1.title', '신부측 제목'), accountItems(1),
   ] },
-  { key: 'guestbook', title: '방명록', toggle: true, fields: [t('guestbook.label', '영문 제목'), t('guestbook.title', '제목')] },
+  { key: 'guestbook', title: '방명록', toggle: true, fields: [t('guestbook.label', '영문 제목'), t('guestbook.title', '제목'), ...storage('guestbook', '방명록')] },
   { key: 'rsvp', title: '참석 의사', toggle: true, fields: [
-    t('rsvp.label', '영문 제목'), t('rsvp.title', '제목'), area('rsvp.note', '안내문'), t('rsvp.button', '버튼 문구'),
+    t('rsvp.label', '영문 제목'), t('rsvp.title', '제목'), area('rsvp.note', '안내문'), t('rsvp.button', '버튼 문구'), ...storage('rsvp', '참석 의사'),
   ] },
   { key: 'share', title: '공유', toggle: true, fields: [
     t('share.label', '영문 제목'), t('share.ogTitle', '카카오톡 미리보기 제목'),
@@ -241,10 +246,6 @@ const SECTIONS = [
   { key: 'bgm', title: '배경음악', toggle: true, fields: [
     { type: 'audio', path: 'bgm.src', label: '음악 파일' },
     { type: 'range', path: 'bgm.volume', label: '음량', hint: 'iPhone에서는 기기 음량을 따릅니다.' }, check('bgm.loop', '반복 재생'),
-  ] },
-  { key: 'server', title: '방명록·참석 의사 저장 주소', fields: [
-    { type: 'server', path: 'server.scriptUrl', label: '방명록 서버 주소 (Apps Script)', hint: '방명록과 참석 의사 저장에 함께 쓰입니다. 주소를 바꿔도 기존 글은 옮겨지지 않습니다. 비우면 기본 주소를 씁니다.' },
-    { type: 'sheet', label: '구글 시트 주소 (바로가기)', hint: '이 기기에만 저장됩니다. 실제 저장 시트를 바꾸려면 Code.gs 의 SHEET_ID 를 고쳐 다시 배포해야 합니다.' },
   ] },
 ];
 
@@ -273,7 +274,7 @@ function draw(){
   const box = el('div', { id: 'orderBox' }, ...C.order.map(by));
   sortable(box, { item: '.sec', handle: '.grip', commit: (a, b) => { reorder(C.order, a, b); changed(true); } });
   $('form').replaceChildren(by('basic'), by('cover'),
-    el('div', { className: 'note', textContent: '⠿ 를 끌면 섹션 순서를 바꿀 수 있습니다.' }), box, by('bgm'), by('server'));
+    el('div', { className: 'note', textContent: '⠿ 를 끌면 섹션 순서를 바꿀 수 있습니다.' }), box, by('bgm'));
 }
 
 function card(s){
@@ -522,12 +523,13 @@ function galleryField(f, o){
 }
 
 /* ---------- 방명록 저장 주소 ---------- */
-async function testServer(u){
+async function testServer(u, kind){
   if(!GAS_RE.test(u)) return { ok: false, text: '❌ https://script.google.com/…/exec 형식의 주소가 아닙니다' };
   try {
     const r = await fetch(u + '?action=guestbook&v=2', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
     const j = await r.json(), old = Array.isArray(j);
     if(!old && !Array.isArray(j.list)) throw 0;
+    if(kind === 'rsvp') return { ok: true, text: '✅ 연결됨' };
     return { ok: true, text: `✅ 연결됨 · 글 ${(old ? j : j.list).length}개 · ${old ? '수정·삭제 미지원 (Code.gs 새 버전 배포 필요)' : '수정·삭제 지원'}` };
   } catch { return { ok: false, text: '❌ 연결하지 못했습니다. 주소와 배포 설정(액세스 권한: 모든 사용자)을 확인해주세요' }; }
 }
@@ -539,16 +541,16 @@ function serverField(f, o){
   i.oninput = () => { set(o, f.path, i.value.trim()); res.textContent = ''; changed(); };
   const b = el('button', { type: 'button', className: 'b', textContent: '연결 확인', onclick: async () => {
     b.disabled = true; res.textContent = '확인 중…';
-    res.textContent = (await testServer(i.value.trim())).text; b.disabled = false;
+    res.textContent = (await testServer(i.value.trim(), f.path.split('.')[0])).text; b.disabled = false;
   } });
   return [el('div', { className: 'row' }, i, b), res];
 }
 
-const SHEET_KEY = 'invitation-admin-sheet';
+const SHEET_KEY = 'invitation-admin-sheet-';
 function sheetField(f){
-  const i = el('input', { type: 'url', value: localStorage.getItem(SHEET_KEY) || '', placeholder: 'https://docs.google.com/spreadsheets/d/...' });
+  const i = el('input', { type: 'url', value: localStorage.getItem(SHEET_KEY + f.key) || '', placeholder: 'https://docs.google.com/spreadsheets/d/...' });
   i.setAttribute('aria-label', f.label);
-  i.oninput = () => localStorage.setItem(SHEET_KEY, i.value.trim());
+  i.oninput = () => localStorage.setItem(SHEET_KEY + f.key, i.value.trim());
   if(!i.value) fetch('Code.gs').then(r => r.ok ? r.text() : '').then(s => {
     const id = s.match(/SHEET_ID = '([\w-]+)'/)?.[1];
     if(id && !i.value) i.value = `https://docs.google.com/spreadsheets/d/${id}/edit`;
@@ -709,11 +711,13 @@ async function publish(){
   if(busy || !isDirty()) return;
   const bad = C.account.groups.some(g => g.items.some(a => a.show && !a.number.trim()));
   if(bad && !confirm('계좌번호가 비어 있는 항목이 있습니다. 그대로 게시할까요?')) return;
-  const su = C.server.scriptUrl;
-  if(su && su !== JSON.parse(saved).server.scriptUrl){
-    setStatus('방명록 주소 확인 중…');
-    const r = await testServer(su);
-    if(!r.ok && !confirm(r.text + '\n\n이대로 게시하면 방명록과 참석 의사를 받지 못할 수 있습니다. 그래도 게시할까요?')) return changed();
+  const old = JSON.parse(saved);
+  for(const [k, name] of [['guestbook', '방명록'], ['rsvp', '참석 의사']]){
+    const u = C[k].scriptUrl;
+    if(!u || u === old[k].scriptUrl) continue;
+    setStatus(name + ' 저장 주소 확인 중…');
+    const r = await testServer(u, k);
+    if(!r.ok && !confirm(`[${name}] ${r.text}\n\n이대로 게시하면 ${name}를 받지 못할 수 있습니다. 그래도 게시할까요?`.replace('방명록를', '방명록을'))) return changed();
   }
   if(!confirm('변경한 내용을 실제 청첩장에 게시할까요?')) return changed();
   busy = true; $('publish').disabled = true;
