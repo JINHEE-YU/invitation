@@ -109,10 +109,10 @@
 
   /* ---------- 3. 갤러리 ---------- */
   .gallery { padding-bottom: 40px; }
-  .grid { display: flex; gap: 8px; }
-  .gcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .grid .g { overflow: hidden; border-radius: 3px; cursor: pointer; background: var(--line); }
-  .grid .g img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 340px; margin: 0 auto; }
+  .grid .g { aspect-ratio: 1; overflow: hidden; border-radius: 50%; cursor: pointer; background: var(--line); }
+  /* 세로 사진은 얼굴이 위쪽에 있어 기준점을 올린다 */
+  .grid .g img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
   .gal-slider { display: flex; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
   .gal-slider::-webkit-scrollbar { display: none; }
   .gal-page { flex: 0 0 100%; scroll-snap-align: center; }
@@ -756,33 +756,10 @@ function setSrc(img, src){
 }
 
 /* ---------- 갤러리 + 라이트박스 ---------- */
-/* 갤러리: 4장씩 두 열로 배치한 페이지 → 옆으로 슬라이드 */
-const galSlider = $('galSlider'), galDots = $('galDots'), PER = 4, GAP = 8;
-const ratios = new Map();   // 사진 주소 → 가로/세로 비율 (불러온 뒤에 알 수 있음)
+/* 갤러리: 원형 썸네일 4장씩 한 페이지 → 옆으로 슬라이드 */
+const galSlider = $('galSlider'), galDots = $('galDots'), PER = 4;
 const lb = $('lightbox'), lbImg = $('lbImg'), lbThumbs = $('lbThumbs');
 let lbIndex = 0, galKey = null;
-
-// 사진을 자르지 않고 두 열에 나눠 담은 뒤, 두 열의 높이가 같아지도록 열 너비를 정한다
-function layoutPage(grid, items){
-  const ratio = g => ratios.get(g.dataset.src) || 2 / 3;
-  const tall = col => col.reduce((s, g) => s + 1 / ratio(g), 0);   // 너비가 1일 때의 높이
-  let cols = [items];
-  if(items.length > 1){
-    const half = Math.ceil(items.length / 2), rest = items.slice(1);
-    // 첫 사진은 항상 왼쪽 위에 두고, 두 열의 높이 차가 가장 작은 조합을 고른다
-    const picks = half === 1 ? [[]] : rest.map(g => [g]);
-    cols = picks.map(p => [[items[0], ...p], rest.filter(g => !p.includes(g))])
-      .reduce((a, b) => Math.abs(tall(b[0]) - tall(b[1])) < Math.abs(tall(a[0]) - tall(a[1])) - .01 ? b : a);
-  }
-  const W = (galSlider.clientWidth || 334) - GAP;
-  const left = cols[1] ? (W * tall(cols[1]) + GAP * (cols[1].length - cols[0].length)) / (tall(cols[0]) + tall(cols[1])) : W;
-  grid.replaceChildren(...cols.map((col, i) => {
-    const c = document.createElement('div');
-    c.className = 'gcol'; c.style.flex = `${i ? W - left : left} 1 0`;
-    col.forEach(g => { g.style.aspectRatio = ratio(g); c.appendChild(g); });
-    return c;
-  }));
-}
 
 function renderGallery(){
   const imgs = C.gallery.images, key = JSON.stringify(imgs);
@@ -794,21 +771,15 @@ function renderGallery(){
   for(let p = 0; p < pages; p++){
     const page = document.createElement('div'); page.className = 'gal-page';
     const grid = document.createElement('div'); grid.className = 'grid';
-    const items = imgs.slice(p * PER, p * PER + PER).map((src, j) => {
+    imgs.slice(p * PER, p * PER + PER).forEach((src, j) => {
       const g = document.createElement('div'), im = document.createElement('img');
-      g.className = 'g'; g.dataset.src = src;
+      g.className = 'g';
       g.onclick = () => openLb(p * PER + j);
       im.loading = 'lazy'; im.alt = `사진 ${p * PER + j + 1}`;
-      im.onload = () => {
-        const r = im.naturalWidth / im.naturalHeight;
-        if(ratios.get(src) === r) return;
-        ratios.set(src, r); layoutPage(grid, items);
-      };
       im.src = src; g.appendChild(im);
-      return g;
+      grid.appendChild(g);
     });
     page.appendChild(grid); galSlider.appendChild(page);
-    layoutPage(grid, items);
     if(pages > 1){
       const d = document.createElement('i');
       if(p === 0) d.className = 'on';
